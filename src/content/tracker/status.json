@@ -55,8 +55,7 @@
       "dateLabel": "Apr 2024",
       "status": "done",
       "sourceIds": [
-        3,
-        8
+        14
       ]
     },
     {
@@ -169,9 +168,9 @@
   "delayReasons": [
     {
       "title": "Politics",
-      "detail": "Some people named in the TRC report went on to hold public office.",
+      "detail": "Some people named in the TRC report went on to hold public office, including a senator who openly opposed a war crimes court.",
       "sourceIds": [
-        3
+        15
       ]
     },
     {

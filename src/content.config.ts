@@ -6,7 +6,7 @@
  * data still lives under `src/content/<collection>/`.
  *
  * Editorial rules enforced by these schemas (see CLAUDE.md):
- * - every data item cites verified source IDs 1–12;
+ * - every data item cites verified source IDs 1–16;
  * - statuses are fixed enums, each rendered with an explicit text label;
  * - court cases list only people already convicted or acquitted by a court.
  */
@@ -21,14 +21,14 @@ import {
   TIMELINE_PHASES,
 } from './lib/status';
 
-/** Verified source register: IDs 1 through 12, matching the briefing PDF. */
+/** Verified source register: IDs 1 through 16 (1–12 match the briefing PDF). */
 export const SOURCE_ID_MIN = 1;
-export const SOURCE_ID_MAX = 12;
+export const SOURCE_ID_MAX = 16;
 
 const sourceId = z.number().int().min(SOURCE_ID_MIN).max(SOURCE_ID_MAX);
 const sourceIds = z
   .array(sourceId)
-  .min(1, 'Every data item must cite at least one verified source ID (1–12).');
+  .min(1, 'Every data item must cite at least one verified source ID (1–16).');
 
 /** ISO calendar date, e.g. "2026-11-29". */
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD.');
