@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import SourceRefs from '../components/SourceRefs.astro';
 import { BRIEFING_DATE } from '../data/site';
+import { splitCitation } from '../lib/citation';
 
 const faq = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
 const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.data.id);
@@ -19,6 +20,7 @@ const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.da
     lede="Straight answers to what people are asking at home and in the diaspora, how this tracker is put together, and every source it relies on."
   />
 
+  <div class="bg-surface">
   <div class="wrap grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.4fr_1fr]">
     <section aria-labelledby="faq-heading">
       <p class="kicker">Common questions</p>
@@ -67,29 +69,51 @@ const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.da
       </section>
     </div>
   </div>
+  </div>
 
   <section id="sources" class="border-t border-line bg-panel" aria-labelledby="sources-heading">
     <div class="wrap py-12 sm:py-16">
-      <p class="kicker">Sources</p>
-      <h2 id="sources-heading" class="mb-6 text-3xl sm:text-4xl">Numbered sources</h2>
-      <ol class="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
-        {
-          sources.map((s) => (
-            <li id={`source-${s.data.id}`} class="source flex gap-3 rounded-md border border-line bg-surface p-4">
-              <span class="font-display text-xl leading-none font-bold text-heading" aria-hidden="true">
-                {s.data.id}
-              </span>
-              <p class="m-0 text-sm">
-                <span class="sr-only">Source {s.data.id}: </span>
-                {s.data.citation}{' '}
-                <a href={s.data.url} rel="noopener" class="break-all text-accent underline">
-                  {new URL(s.data.url).hostname.replace(/^www\./, '')}
-                </a>
-              </p>
-            </li>
-          ))
-        }
-      </ol>
+      <p class="kicker">Reference ledger</p>
+      <h2 id="sources-heading" class="mb-2 text-3xl sm:text-4xl">Numbered sources</h2>
+      <p class="mb-6 max-w-2xl text-soft">
+        Every bracketed number on this site points to one entry below. Open the link to check the claim at the source.
+      </p>
+      <div class="ledger">
+        <p class="ledger-head" aria-hidden="true">
+          <span>No.</span><span>Publisher</span><span>Title</span><span>Date</span><span>Link</span>
+        </p>
+        <ol class="m-0 list-none p-0">
+          {
+            sources.map((s) => {
+              const c = splitCitation(s.data.citation);
+              const host = new URL(s.data.url).hostname.replace(/^www\./, '');
+              return (
+                <li id={`source-${s.data.id}`} class="source">
+                  <span class="no" aria-hidden="true">{String(s.data.id).padStart(2, '0')}</span>
+                  <span class="sr-only">Source {s.data.id}: </span>
+                  <span class="pub">
+                    <span class="lbl">Publisher</span>
+                    {c.publisher}
+                  </span>
+                  <span class="ttl">
+                    <span class="lbl">Title</span>
+                    {c.title || c.publisher}
+                  </span>
+                  <span class="dt">
+                    <span class="lbl">Date</span>
+                    {c.date ?? 'Date not listed'}
+                  </span>
+                  <a href={s.data.url} rel="noopener" class="lnk">
+                    {host}
+                    <span class="sr-only"> (opens source {s.data.id})</span>
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -125,8 +149,42 @@ const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.da
   .faq details p {
     margin: 0 0 1rem;
   }
-  .faq details:target,
-  .source:target {
-    box-shadow: 0 0 0 3px var(--color-gold);
+  .faq details:target { box-shadow: 0 0 0 3px var(--color-gold); }
+
+  /* Reference ledger: one row per source, columns from 768px, stacked with labels on phones. */
+  .ledger { border: 1px solid var(--color-line); border-radius: 0.5rem; background: var(--color-surface); overflow: hidden; }
+  .ledger-head { display: none; }
+  .source {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.2rem 0.75rem;
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.925rem;
+  }
+  .source:first-child { border-top: 0; }
+  .source:target { background: var(--color-panel); box-shadow: inset 4px 0 0 var(--color-gold); }
+  .no { grid-row: span 4; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.1; color: var(--color-heading); font-variant-numeric: tabular-nums; }
+  .pub { font-weight: 700; color: var(--color-heading); }
+  .ttl { color: var(--color-ink); }
+  .dt { color: var(--color-soft); font-variant-numeric: tabular-nums; }
+  .lnk { justify-self: start; display: inline-flex; align-items: center; min-height: 2.5rem; font-weight: 700; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .lbl { display: none; }
+  @media (min-width: 900px) {
+    .ledger-head, .source { grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 2fr) 9rem 11rem; gap: 1rem; align-items: start; }
+    .ledger-head {
+      display: grid;
+      margin: 0;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--color-line);
+      background: var(--color-panel);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-soft);
+    }
+    .no { grid-row: auto; }
+    .lnk { min-height: 0; }
   }
 </style>

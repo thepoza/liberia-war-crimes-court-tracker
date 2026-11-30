@@ -48,21 +48,36 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
   <div class:list={['grid gap-8', showContext && 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]']}>
     <ol class="events">
       {
-        events.map((e) => (
+        events.map((e, i) => (
           <li id={`event-${e.id}`} class:list={['event', `is-${e.data.status}`]} data-phase={e.data.phase}>
             <span class="dot" aria-hidden="true" />
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <time datetime={e.data.isoDate} title={fmt.format(new Date(e.data.isoDate))} class="date">
-                {e.data.dateLabel}
-              </time>
-              <StatusBadge kind="pipeline" status={e.data.status} />
-              <span class="phase">{PHASE_LABELS[e.data.phase]}</span>
-            </div>
-            <h3 class="mt-1 mb-0.5 text-lg">{e.data.title}</h3>
-            <p class="m-0 text-soft">
-              {e.data.detail}
-              <SourceRefs ids={e.data.sourceIds} />
-            </p>
+            <article class="entry" aria-labelledby={`event-${e.id}-title`}>
+              <p class="entry-no">Entry {String(i + 1).padStart(2, '0')}</p>
+              <dl class="meta">
+                <div>
+                  <dt>Date</dt>
+                  <dd>
+                    <time datetime={e.data.isoDate} title={fmt.format(new Date(e.data.isoDate))} class="date">
+                      {e.data.dateLabel}
+                    </time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd><StatusBadge kind="pipeline" status={e.data.status} /></dd>
+                </div>
+                <div>
+                  <dt>Phase</dt>
+                  <dd>{PHASE_LABELS[e.data.phase]}</dd>
+                </div>
+              </dl>
+              <h3 id={`event-${e.id}-title`} class="mt-2 mb-1 text-lg">{e.data.title}</h3>
+              <p class="m-0 text-soft">{e.data.detail}</p>
+              <div class="entry-src">
+                <span class="src-label">Sources</span>
+                <SourceRefs ids={e.data.sourceIds} variant="chips" />
+              </div>
+            </article>
           </li>
         ))
       }
@@ -75,12 +90,18 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
             <p class="kicker">Context</p>
             <h3 id="delay-heading" class="mb-3 text-xl">Why it has taken so long</h3>
             <ul class="m-0 grid list-none gap-3 p-0">
-              {delayReasons.map((r) => (
+              {delayReasons.map((r, i) => (
                 <li class="reason">
-                  <span class="reason-tag">{r.title}</span>
-                  <p class="mt-2 mb-1 font-bold text-heading">{r.takeaway}</p>
+                  <p class="reason-head">
+                    <span class="reason-no">Reason {String(i + 1).padStart(2, '0')}</span>
+                    <span class="reason-tag">{r.title}</span>
+                  </p>
+                  <p class="mt-2 mb-1 text-lg leading-snug font-bold text-heading">{r.takeaway}</p>
                   <p class="m-0 text-sm text-soft">{r.detail}</p>
-                  <SourceRefs ids={r.sourceIds} variant="chips" />
+                  <div class="entry-src">
+                    <span class="src-label">Sources</span>
+                    <SourceRefs ids={r.sourceIds} variant="chips" />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -119,7 +140,7 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
   }
   .event {
     position: relative;
-    padding: 0 0 1.4rem 1.6rem;
+    padding: 0 0 1rem 1.6rem;
   }
   .dot {
     position: absolute;
@@ -154,14 +175,45 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
   .is-pending .dot { border-color: var(--color-soft); border-style: dashed; }
   .is-unfunded .dot { border-color: var(--color-red); border-style: dotted; }
   .is-target .dot { border-color: var(--color-heading); border-width: 4px; }
-  .event:target { background: var(--color-panel); border-radius: 0.375rem; }
+  .event:target .entry { box-shadow: 0 0 0 3px var(--color-gold); }
 
-  .reason {
-    padding: 0.85rem 1rem;
+  /* Docket entry: hairline card, status accent bar, labelled metadata. */
+  .entry {
+    padding: 0.85rem 1rem 0.9rem;
     border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-navy);
     border-radius: 0.4rem;
     background: var(--color-surface);
   }
+  .is-current .entry { border-left-color: var(--color-red); }
+  .is-target .entry { border-left-color: var(--color-gold); }
+  .is-pending .entry, .is-unfunded .entry { border-left-style: dashed; border-left-color: var(--color-soft); }
+  .entry-no, .reason-no {
+    margin: 0 0 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding-bottom: 0.55rem; border-bottom: 1px solid var(--color-line); }
+  .meta div { display: grid; gap: 0.1rem; }
+  .meta dt { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-soft); }
+  .meta dd { margin: 0; font-size: 0.9rem; }
+  .entry-src { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.6rem; }
+  .entry-src :global(.refs) { margin: 0 !important; }
+  .src-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-soft); }
+
+  .reason {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-navy);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+  }
+  .reason-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin: 0; }
+  .reason-head .reason-no { margin: 0; }
   .reason-tag {
     display: inline-block;
     padding: 0.1rem 0.55rem;
@@ -175,5 +227,4 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
   }
 
   .date { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-heading); }
-  .phase { font-size: 0.75rem; color: var(--color-soft); text-transform: uppercase; letter-spacing: 0.05em; }
 </style>

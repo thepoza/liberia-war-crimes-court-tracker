@@ -3,7 +3,7 @@
  * Homepage hero: the court and its status lead; a ten-step progress meter and the funding question follow.
  * Status wording comes from tracker/status.json (pipeline + sources) so it stays in sync.
  */
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import SourceRefs from './SourceRefs.astro';
 import HowWeVerify from './HowWeVerify.astro';
 import LegalIcon from './LegalIcon.astro';
@@ -18,6 +18,9 @@ const remaining = steps.filter((s) => s.status === 'pending' || s.status === 'un
 const remainingSources = [...new Set(remaining.flatMap((s) => s.sourceIds))];
 const reached = steps.filter((s) => s.status === 'done' || s.status === 'current').length;
 const provisionSources = await Promise.all(['crimes', 'time-period'].map((id) => getEntry('provisions', id)));
+const [timelineCount, caseCount, sourceCount] = await Promise.all(
+  (['timeline', 'cases', 'sources'] as const).map(async (c) => (await getCollection(c)).length),
+);
 const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceIds ?? []))];
 ---
 
@@ -118,33 +121,66 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
     </aside>
     <div class="verify-slot lg:col-start-2 lg:-mt-8 lg:self-start">
       <HowWeVerify />
+      <nav class="snapshot" aria-label="Tracker snapshot">
+        <p class="snap-label">Tracker snapshot</p>
+        <ul>
+          <li><a href="/timeline/"><strong>{timelineCount}</strong> dated events<span>Timeline →</span></a></li>
+          <li><a href="/cases/"><strong>{caseCount}</strong> court outcomes abroad<span>Cases →</span></a></li>
+          <li><a href="/about/#sources"><strong>{sourceCount}</strong> numbered sources<span>Sources →</span></a></li>
+          <li><a href="/War-Crimes-Court-Briefing.pdf" download><strong>6-page</strong> briefing (PDF, 620 KB)<span>Download ↓</span></a></li>
+        </ul>
+      </nav>
     </div>
   </div>
 </section>
 
 <style>
-  /* Faded scales-of-justice pattern over a soft wash, framed by gold trim. */
+  /* Dark navy masthead: faded scales-of-justice pattern, framed by gold trim. */
   .hero {
     position: relative;
+    --refs-color: var(--color-on-navy-soft);
+    --focus-ring: #fff;
+    color: var(--color-on-navy);
     border-top: 4px solid var(--color-gold);
     border-bottom: 4px solid var(--color-gold);
-    box-shadow: inset 0 -1px 0 #d4a72c66, inset 0 1px 0 #d4a72c66;
     background:
-      linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 55%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 80%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='0.11' fill='none' stroke='%230e1f3d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2820 18%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3Ccircle cx='30' cy='6' r='2.5'/%3E%3C/g%3E%3Cg transform='translate%2890 88%29 scale%28.55%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
-      var(--color-bg);
+      radial-gradient(ellipse at 15% 0%, #1d3766 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='0.07' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2820 18%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3Ccircle cx='30' cy='6' r='2.5'/%3E%3C/g%3E%3Cg transform='translate%2890 88%29 scale%28.55%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
+      linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-deep) 100%);
   }
+  .hero h1 { color: #fff; }
+  .hero .eyebrow { color: var(--color-gold); }
+  .hero .eyebrow :global(.legal-icon) { color: var(--color-gold); }
+  .hero .deck { color: var(--color-on-navy); }
+  .hero :global(.btn-outline) { border-color: #fff; color: #fff; }
+  .hero :global(.btn-outline:hover) { background: #ffffff1a; }
+  /* Light cards inside the dark hero keep dark citation colours and focus rings. */
+  .status-panel, .meter, .say { color: var(--color-ink); --refs-color: var(--color-heading); --focus-ring: var(--color-heading); }
+  .verify-slot :global(.method summary), .verify-slot :global(.method > .more) { color: #fff; text-decoration-color: #ffffff66; }
+  .verify-slot :global(.method summary::after) { color: var(--color-gold); }
+  .verify-slot :global(.method ul) { --refs-color: var(--color-heading); --focus-ring: var(--color-heading); color: var(--color-ink); }
+  .snapshot { margin-top: 1rem; }
+  .snap-label { margin: 0 0 0.5rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-gold); }
+  .snapshot ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .snapshot a {
+    display: grid;
+    gap: 0.15rem;
+    min-height: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #ffffff2e;
+    border-radius: 0.45rem;
+    background: #ffffff0d;
+    color: var(--color-on-navy);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .snapshot a:hover { background: #ffffff1a; border-color: var(--color-gold); }
+  .snapshot strong { color: #fff; font-size: 1.05rem; }
+  .snapshot span { margin-top: 0.2rem; font-weight: 700; color: var(--color-gold); }
   .hero > .wrap { position: relative; }
   .hero h1 { text-transform: uppercase; letter-spacing: 0.01em; }
   .hero h1 .gold { display: block; width: 4.5rem; height: 4px; margin-top: 0.9rem; background: var(--color-gold); border-radius: 2px; }
-  @media (prefers-color-scheme: dark) {
-    .hero {
-      background:
-        linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 55%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 80%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='0.11' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2820 18%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3Ccircle cx='30' cy='6' r='2.5'/%3E%3C/g%3E%3Cg transform='translate%2890 88%29 scale%28.55%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
-        var(--color-bg);
-    }
-  }
   .eyebrow {
     display: flex;
     align-items: center;
