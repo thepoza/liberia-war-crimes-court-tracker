@@ -1,0 +1,136 @@
+---
+/**
+ * Homepage hero: the funding question as the editorial lead, paired with the legal-status panel.
+ * Status wording comes from tracker/status.json (pipeline + sources) so it stays in sync.
+ */
+import { getEntry } from 'astro:content';
+import SourceRefs from './SourceRefs.astro';
+import HowWeVerify from './HowWeVerify.astro';
+import LegalIcon from './LegalIcon.astro';
+import { BRIEFING_DATE, BRIEFING_DATE_ISO, COURT_STATUS_LABEL } from '../data/site';
+
+const status = await getEntry('tracker', 'status');
+if (!status) throw new Error('Missing src/content/tracker/status.json');
+const t = status.data;
+const steps = [...t.pipeline].sort((a, b) => a.order - b.order);
+const current = steps.find((s) => s.status === 'current');
+const remaining = steps.filter((s) => s.status === 'pending' || s.status === 'unfunded');
+const remainingSources = [...new Set(remaining.flatMap((s) => s.sourceIds))];
+---
+
+<section class="hero" aria-label="Tracker overview">
+  <div class="wrap grid gap-x-6 gap-y-5 py-5 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+    <div class="flex flex-col lg:row-span-2">
+      <p class="eyebrow">Liberia’s war crimes court tracker</p>
+      <h1 id="hero-heading" class="mb-3 text-[2.35rem] leading-[1.05] sm:text-6xl">Where will the money come from?</h1>
+      <p class="mb-5 max-w-xl text-lg text-soft">
+        Follow the proposed court, what it could cost, and what Liberia and its partners have documented so far.
+      </p>
+      <div class="actions order-last flex flex-wrap gap-3 lg:order-none">
+        <a href="#funding" class="btn-red">
+          <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M10 4v12m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Explore court funding
+        </a>
+        <a href="#road" class="btn-outline">See the road to a working court</a>
+      </div>
+      <div class="mt-auto hidden items-end gap-3 pt-8 text-soft lg:flex" aria-hidden="true">
+        <LegalIcon name="courthouse" size={52} animate />
+        <LegalIcon name="document" size={40} animate />
+        <LegalIcon name="ledger" size={40} animate />
+      </div>
+    </div>
+
+    <aside id="status" class="status-panel" aria-labelledby="status-label">
+      <p class="m-0 text-xs font-bold tracking-[0.1em] text-soft uppercase">Legal status</p>
+      <p id="status-label" class="status-word">
+        <svg viewBox="0 0 16 16" class="h-7 w-7 flex-none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M3.8 12.2l8.4-8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+        {COURT_STATUS_LABEL}
+      </p>
+      <dl class="status-facts">
+        <div>
+          <dt>The bill</dt>
+          <dd>The Senate’s harmonized bill to create a Special War Crimes Court for Liberia.</dd>
+        </div>
+        {
+          current && (
+            <div>
+              <dt>Most recently</dt>
+              <dd>
+                The Senate held a public hearing on November 25, 2026.
+                <SourceRefs ids={current.sourceIds} />
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>What comes next</dt>
+          <dd>
+            A Senate vote, a House vote, the President’s signature and money in the budget. Only then can a court
+            open.
+            <SourceRefs ids={remainingSources} />
+          </dd>
+        </div>
+      </dl>
+      <p class="verified">
+        Verified <time datetime={BRIEFING_DATE_ISO}>{BRIEFING_DATE}</time>{' · '}
+        <a href="/about/#source-1" data-src="1" aria-haspopup="dialog" aria-controls="src-pop-1" aria-expanded="false"
+          >Source: FrontPage Africa, Nov 26, 2026</a
+        >
+      </p>
+    </aside>
+    <div class="verify-slot lg:col-start-2 lg:-mt-8">
+      <HowWeVerify />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { border-bottom: 1px solid var(--color-line); }
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .status-panel {
+    align-self: start;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border: 1px solid #c8102e40;
+    border-left: 6px solid var(--color-red);
+    border-radius: 0.5rem;
+    background: var(--color-red-soft);
+  }
+  .status-word {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.15rem 0 0.7rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.7rem, 5vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .status-facts { display: grid; gap: 0.55rem; margin: 0; }
+  .status-facts dt { font-size: 0.8rem; font-weight: 700; color: var(--color-heading); }
+  .status-facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+  .verified { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--color-soft); }
+  .verified a { font-weight: 700; color: var(--color-heading); text-underline-offset: 3px; }
+  /* Phones: headline, then status, then the funding action. */
+  @media (max-width: 1023px) {
+    .hero .wrap > div:first-child { display: contents; }
+    .hero .eyebrow { order: 1; }
+    .hero h1 { order: 2; margin-bottom: 0.25rem; }
+    .hero h1 + p { order: 3; margin-bottom: 0; font-size: 1rem; }
+    .status-panel { order: 4; }
+    .actions { order: 5; }
+    .verify-slot { order: 6; margin-top: -0.75rem; }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import SourcePopovers from '../components/SourcePopovers.astro';
+import Flag from '../components/Flag.astro';
 import { BRIEFING_DATE, BRIEFING_DATE_ISO, COURT_STATUS_LABEL, FAIRNESS_NOTICE, OG_IMAGE, PUBLISHER, SITE_NAME, SITE_URL } from '../data/site';
 
 interface Props {
@@ -14,6 +15,7 @@ const { title, description, structuredData } = Astro.props;
 
 const navLinks = [
   { href: '/', label: 'Overview' },
+  { href: '/#funding', label: 'Funding' },
   { href: '/bill/', label: 'The Bill' },
   { href: '/timeline/', label: 'Timeline' },
   { href: '/cases/', label: 'Cases Abroad' },
@@ -22,6 +24,7 @@ const navLinks = [
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => {
+  if (href.includes('#')) return false;
   const h = href.replace(/\/$/, '') || '/';
   return h === '/' ? path === '/' : path === h || path.startsWith(`${h}/`);
 };
@@ -53,7 +56,12 @@ const jsonLd =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0e1f3d" />
+    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1222" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap.xml" />
     <meta property="og:type" content="website" />
@@ -83,90 +91,34 @@ const jsonLd =
   <body class="flex min-h-screen flex-col">
     <a
       href="#main"
-      class="sr-only z-50 rounded bg-gold px-4 py-2 font-bold text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      class="sr-only z-50 rounded bg-heading px-4 py-2 font-bold text-bg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >Skip to content</a
     >
 
-    <header class="sticky top-0 z-40 bg-navy text-white shadow-[0_1px_0_#ffffff1f]">
-      <div class="wrap flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
-        <a href="/" class="mr-auto flex items-center gap-2.5 font-bold text-white no-underline">
-          <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" class="flex-none">
-            <rect width="26" height="18" fill="#c8102e"></rect>
-            <g fill="#fff">
-              <rect y="1.64" width="26" height="1.64"></rect>
-              <rect y="4.9" width="26" height="1.64"></rect>
-              <rect y="8.18" width="26" height="1.64"></rect>
-              <rect y="11.45" width="26" height="1.64"></rect>
-              <rect y="14.72" width="26" height="1.64"></rect>
-            </g>
-            <rect width="11" height="9.8" fill="#0e1f3d"></rect>
-            <polygon
-              points="5.5,2.2 6.3,4.6 8.8,4.6 6.8,6.1 7.5,8.5 5.5,7 3.5,8.5 4.2,6.1 2.2,4.6 4.7,4.6"
-              fill="#fff"></polygon>
-          </svg>
-          <span>Liberia Decoded <span class="hidden font-medium text-on-navy sm:inline">· Court Tracker</span></span>
+    <header class="site-header">
+      <div class="wrap flex items-center gap-2 py-1.5 sm:gap-3">
+        <a href="/" class="brand mr-auto">
+          <Flag width={34} />
+          <span class="leading-tight">
+            <span class="block font-bold whitespace-nowrap text-heading">Liberia Decoded</span>
+            <span class="block text-xs font-medium tracking-[0.04em] text-soft">Court Tracker</span>
+          </span>
         </a>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm" aria-label="Tracker status">
-          <a
-            href="/#status"
-            class="inline-flex items-center gap-1.5 rounded-full border-2 border-white bg-red px-2.5 py-0.5 font-bold text-white no-underline"
-          >
-            <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-              <path d="M3.8 12.2l8.4-8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-            </svg>
-            {COURT_STATUS_LABEL}
-          </a>
-          <span class="inline-flex items-center rounded-full border border-dashed border-on-navy-soft px-2.5 py-0.5 text-on-navy">
-            Current to {BRIEFING_DATE}
-          </span>
-        </div>
-      </div>
+        <a href="/#status" class="status-pill" aria-label={`Legal status: ${COURT_STATUS_LABEL}`}>
+          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <path d="M3.8 12.2l8.4-8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+          {COURT_STATUS_LABEL}
+        </a>
 
-      <nav aria-label="Main" class="border-t border-white/10">
-        <ul class="wrap m-0 flex list-none gap-1 overflow-x-auto py-1 [scrollbar-width:none]">
-          {
-            navLinks.map((l) => (
-              <li class="flex-none">
-                <a
-                  href={l.href}
-                  aria-current={isCurrent(l.href) ? 'page' : undefined}
-                  class="block min-h-11 rounded px-3 py-2.5 text-sm text-white/85 no-underline hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:font-bold aria-[current=page]:text-white aria-[current=page]:underline aria-[current=page]:decoration-gold aria-[current=page]:decoration-2"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </header>
-
-    <main id="main" class="flex-1">
-      <slot />
-    </main>
-
-    <footer class="bg-navy-deep text-sm text-on-navy-soft">
-      <div class="wrap grid gap-6 py-10 md:grid-cols-[1.4fr_1fr]">
-        <div>
-          <p class="mb-2 font-bold text-white">{SITE_NAME} by {PUBLISHER}</p>
-          <p class="mb-3 max-w-prose">Civic explainers for Liberians at home and abroad.</p>
-          <p class="mb-1">
-            <strong class="text-white">Not legal advice.</strong> This tracker is compiled from public reporting and
-            explains proposed legislation. It is not a legal opinion.
-          </p>
-          <p class="mb-3">Current to {BRIEFING_DATE} · Last updated: {BRIEFING_DATE}</p>
-          <p class="m-0 max-w-prose">
-            <strong class="text-white">{FAIRNESS_NOTICE.title}.</strong> {FAIRNESS_NOTICE.body} {FAIRNESS_NOTICE.scope}
-          </p>
-        </div>
-        <nav aria-label="Footer">
-          <ul class="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0">
+        <nav aria-label="Main" class="hidden lg:block">
+          <ul class="m-0 flex list-none gap-1 p-0">
             {
               navLinks.map((l) => (
                 <li>
-                  <a href={l.href} class="inline-block min-h-11 py-2.5 text-on-navy hover:text-white">
+                  <a href={l.href} class="nav-link" aria-current={isCurrent(l.href) ? 'page' : undefined}>
                     {l.label}
                   </a>
                 </li>
@@ -174,9 +126,160 @@ const jsonLd =
             }
           </ul>
         </nav>
+
+        <details class="menu lg:hidden">
+          <summary aria-label="Menu">
+            <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true">
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <span>Menu</span>
+          </summary>
+          <nav aria-label="Main" class="menu-panel">
+            <ul class="m-0 grid list-none gap-0.5 p-0">
+              {
+                navLinks.map((l) => (
+                  <li>
+                    <a href={l.href} class="nav-link block" aria-current={isCurrent(l.href) ? 'page' : undefined}>
+                      {l.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="bg-navy-deep text-sm text-on-navy-soft">
+      <div class="wrap grid gap-8 py-10 md:grid-cols-[1.5fr_1fr]">
+        <div>
+          <p class="mb-3 flex items-center gap-3 text-base font-bold text-white">
+            <Flag width={34} />
+            <span>{SITE_NAME} <span class="font-medium text-on-navy">by {PUBLISHER}</span></span>
+          </p>
+          <p class="mb-3 max-w-prose">
+            <strong class="text-white">Not legal advice.</strong> This tracker is compiled from public reporting and
+            explains proposed legislation. It is not a legal opinion.
+          </p>
+          <p class="mb-3 max-w-prose">
+            <strong class="text-white">{FAIRNESS_NOTICE.title}.</strong> {FAIRNESS_NOTICE.body} {FAIRNESS_NOTICE.scope}
+          </p>
+          <p class="m-0">Current to {BRIEFING_DATE} · Last updated: {BRIEFING_DATE}</p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+          <nav aria-label="Footer">
+            <p class="mb-1 text-xs font-bold tracking-[0.08em] text-white uppercase">Sections</p>
+            <ul class="m-0 list-none p-0">
+              {
+                navLinks.map((l) => (
+                  <li>
+                    <a href={l.href} class="inline-flex min-h-10 items-center text-on-navy hover:text-white">
+                      {l.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          <div>
+            <p class="mb-1 text-xs font-bold tracking-[0.08em] text-white uppercase">Evidence</p>
+            <ul class="m-0 list-none p-0">
+              <li><a href="/about/#sources" class="inline-flex min-h-10 items-center text-on-navy hover:text-white">All 16 sources</a></li>
+              <li><a href="/about/#method-heading" class="inline-flex min-h-10 items-center text-on-navy hover:text-white">How we verify</a></li>
+              <li><a href="/War-Crimes-Court-Briefing.pdf" download class="inline-flex min-h-10 items-center text-on-navy hover:text-white">Briefing PDF (620 KB)</a></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </footer>
 
     <SourcePopovers />
   </body>
 </html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; text-decoration: none; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--color-red);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border-radius: 0.35rem;
+    color: var(--color-ink);
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .nav-link:hover { background: var(--color-panel); }
+  .nav-link[aria-current='page'] {
+    font-weight: 700;
+    color: var(--color-heading);
+    box-shadow: inset 0 -3px 0 var(--color-red);
+    border-radius: 0.35rem 0.35rem 0 0;
+  }
+  .menu { position: relative; }
+  .menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+    color: var(--color-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu[open] summary { background: var(--color-panel); }
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    width: min(16rem, calc(100vw - 2rem));
+    padding: 0.4rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+    box-shadow: 0 14px 40px #0e1f3d26;
+  }
+  .menu-panel .nav-link { display: flex; width: 100%; }
+  /* Narrow phones: icon-only menu button (it keeps its "Menu" accessible name). */
+  @media (max-width: 399px) {
+    .brand { gap: 0.45rem; }
+    .menu summary { padding: 0 0.65rem; }
+    .menu summary span { display: none; }
+  }
+  .menu-panel .nav-link[aria-current='page'] { box-shadow: inset 3px 0 0 var(--color-red); border-radius: 0.35rem; }
+</style>
+

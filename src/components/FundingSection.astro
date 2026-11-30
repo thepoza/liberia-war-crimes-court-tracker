@@ -1,0 +1,143 @@
+---
+/**
+ * "Where will the money come from?" — the homepage funding ledger.
+ * Three questions, one row per amount/purpose/period. Rows are deliberately never added up:
+ * they cover different recipients, purposes and periods (see src/content.config.ts, funding).
+ */
+import { getCollection } from 'astro:content';
+import LegalIcon from './LegalIcon.astro';
+import Meta from './FundingMeta.astro';
+
+const rows = (await getCollection('funding')).sort((a, b) => a.data.order - b.data.order);
+const byGroup = (g: string) => rows.filter((r) => r.data.group === g);
+const cost = byGroup('cost');
+const funded = byGroup('funded');
+const payers = byGroup('payer');
+---
+
+<section id="funding" class="funding" aria-labelledby="funding-heading">
+  <div class="wrap py-12 sm:py-16">
+    <div class="mb-8 flex items-start gap-4">
+      <LegalIcon name="ledger" size={48} class="mt-1 hidden sm:block" />
+      <div>
+        <p class="kicker">Court funding</p>
+        <h2 id="funding-heading" class="mb-2 text-3xl sm:text-4xl">Cost, funding and who could pay</h2>
+        <p class="m-0 max-w-2xl text-soft">
+          Three questions, answered only as far as the public record goes. Each amount below is for a different purpose
+          and period, so we never add them together.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid gap-10">
+      <!-- 1. Cost -->
+      <div>
+        <h3 class="q"><span class="qn" aria-hidden="true">1</span>What could the court cost?</h3>
+        {
+          cost.map((r) => (
+            <article class="row is-gap" aria-labelledby={`fund-${r.id}`}>
+              <div class="row-main">
+                <p class="amount">No verified estimate yet</p>
+                <h4 id={`fund-${r.id}`} class="row-title">{r.data.title}</h4>
+                <p class="m-0 text-sm text-soft">Would need to cover: {r.data.purpose.replace(/\.$/, '').toLowerCase()}.</p>
+              </div>
+              <Meta r={r} />
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- 2. Funded so far -->
+      <div>
+        <h3 class="q"><span class="qn" aria-hidden="true">2</span>What has already been funded?</h3>
+        <p class="mb-4 max-w-2xl text-sm text-soft">
+          The court’s own budget, the office preparing for it, and a donor programme are three different things.
+        </p>
+        <div class="grid gap-3">
+          {
+            funded.map((r) => (
+              <article class:list={['row', r.data.stage === 'none' && 'is-zero']} aria-labelledby={`fund-${r.id}`}>
+                <div class="row-main">
+                  <p class="amount">{r.data.amount ?? 'Amount not reported'}</p>
+                  <h4 id={`fund-${r.id}`} class="row-title">{r.data.title}</h4>
+                  <p class="m-0 text-sm">{r.data.purpose}</p>
+                </div>
+                <Meta r={r} />
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 3. Who could pay -->
+      <div>
+        <h3 class="q"><span class="qn" aria-hidden="true">3</span>Who could pay?</h3>
+        <p class="mb-4 max-w-2xl text-sm text-soft">
+          Each channel is labelled by how far it has got: possible source, pledge, commitment or payment.
+        </p>
+        <div class="grid gap-3 md:grid-cols-2">
+          {
+            payers.map((r) => (
+              <article class="row is-compact" aria-labelledby={`fund-${r.id}`}>
+                <div class="row-main">
+                  <h4 id={`fund-${r.id}`} class="row-title">{r.data.title}</h4>
+                  <p class="m-0 text-sm">{r.data.purpose}</p>
+                </div>
+                <Meta r={r} />
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .funding { background: var(--color-panel); border-bottom: 1px solid var(--color-line); }
+  .q {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  }
+  .qn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: var(--color-heading);
+    color: var(--color-bg);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .row {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+  }
+  @media (min-width: 768px) {
+    .row:not(.is-compact) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; }
+  }
+  .row.is-zero { border-left: 5px solid var(--color-red); }
+  .row.is-gap { border-left: 5px dashed var(--color-soft); }
+  .amount {
+    margin: 0 0 0.15rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .is-zero .amount { color: var(--color-accent); }
+  .is-gap .amount { font-size: 1.3rem; color: var(--color-soft); }
+  .row-title { margin: 0 0 0.3rem; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+</style>

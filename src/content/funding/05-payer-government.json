@@ -1,0 +1,15 @@
+{
+  "order": 5,
+  "group": "payer",
+  "title": "Government of Liberia",
+  "amount": null,
+  "purpose": "The national budget would pay for the court’s operations.",
+  "period": "Next national budget",
+  "stage": "possible",
+  "evidence": "No money for the court in the proposed national budget (October 2026). Human Rights Watch says “a realistic allocation and timely distribution of funds by the Liberian government and international donors is needed.”",
+  "lookFor": "A court line in the national budget as passed.",
+  "sourceIds": [
+    2,
+    3
+  ]
+}

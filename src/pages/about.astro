@@ -75,7 +75,7 @@ const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.da
       <ol class="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
         {
           sources.map((s) => (
-            <li id={`source-${s.data.id}`} class="source flex gap-3 rounded-md border border-line bg-bg p-4">
+            <li id={`source-${s.data.id}`} class="source flex gap-3 rounded-md border border-line bg-surface p-4">
               <span class="font-display text-xl leading-none font-bold text-heading" aria-hidden="true">
                 {s.data.id}
               </span>

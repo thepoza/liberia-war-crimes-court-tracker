@@ -18,8 +18,7 @@ import {
   COURT_STATUSES,
   PIPELINE_STATUSES,
   PROVISION_STATUSES,
-  TIMELINE_PHASES,
-} from './lib/status';
+  TIMELINE_PHASES, FUNDING_GROUPS, FUNDING_STAGES } from './lib/status';
 
 /** Verified source register: IDs 1 through 16 (1–12 match the briefing PDF). */
 export const SOURCE_ID_MIN = 1;
@@ -70,6 +69,8 @@ const tracker = defineCollection({
           label: z.string().min(1),
           dateLabel: z.string().min(1),
           status: z.enum(PIPELINE_STATUSES),
+          /** Optional plain-language explanation, e.g. which budget a "Not in budget" refers to. */
+          note: z.string().min(1).optional(),
           sourceIds,
         }),
       )
@@ -135,7 +136,33 @@ const timeline = defineCollection({
     phase: z.enum(TIMELINE_PHASES),
     title: z.string().min(1),
     detail: z.string().min(1),
+    /** Optional background shown when a reader expands the item. Same sources as `detail`. */
+    context: z.string().min(1).optional(),
     status: z.enum(PIPELINE_STATUSES),
+    sourceIds,
+  }),
+});
+
+/**
+ * Funding ledger (homepage "Where will the money come from?").
+ * Each row is one amount for one purpose and period. Rows are never summed:
+ * they cover different recipients, purposes and periods.
+ */
+const funding = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/funding' }),
+  schema: z.object({
+    order: z.number().int().positive(),
+    group: z.enum(FUNDING_GROUPS),
+    title: z.string().min(1),
+    /** As reported, e.g. "US$2 million a year". null when no amount is public. */
+    amount: z.string().min(1).nullable(),
+    purpose: z.string().min(1),
+    period: z.string().min(1),
+    stage: z.enum(FUNDING_STAGES),
+    /** What the cited reporting actually says, in short quotes or close paraphrase. */
+    evidence: z.string().min(1),
+    /** The document or decision readers should look for next. */
+    lookFor: z.string().min(1).optional(),
     sourceIds,
   }),
 });
@@ -174,4 +201,4 @@ const sources = defineCollection({
   }),
 });
 
-export const collections = { tracker, provisions, timeline, cases, faq, sources };
+export const collections = { tracker, provisions, timeline, funding, cases, faq, sources };

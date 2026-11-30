@@ -1,0 +1,15 @@
+{
+  "order": 1,
+  "group": "cost",
+  "title": "Setting up and running the court",
+  "amount": null,
+  "purpose": "Investigations, prosecutions, judicial administration, and protection of witnesses and victims.",
+  "period": "No estimate published",
+  "stage": "unknown",
+  "evidence": "Neither source gives a figure. Human Rights Watch points to the absence of “a clearly defined overall budget” for the court (August 2026). The October 2026 report lists what a court would need money for (investigations, prosecutions, judicial administration, and protection of witnesses and victims) but gives no amount.",
+  "lookFor": "A costed budget for the court from the court office or the Ministry of Finance, or a donor needs assessment.",
+  "sourceIds": [
+    2,
+    3
+  ]
+}

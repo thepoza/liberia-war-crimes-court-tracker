@@ -22,10 +22,9 @@
     {
       "value": "$0",
       "label": "for the court in the proposed US$1.2 billion national budget",
-      "note": "Cllr. Jallah A. Barbu noted no court funding in the proposed budget; ~US$2M/yr covers EO 164 office preparations plus a US$724,000 EU/UN programme (2026–2027)",
+      "note": "Reported by the court office head, Cllr. Jallah A. Barbu, in October 2026. The report does not name the fiscal year. The preparatory office and a donor programme are funded separately.",
       "sourceIds": [
-        2,
-        3
+        2
       ]
     },
     {
@@ -124,9 +123,9 @@
       "dateLabel": "Not in budget",
       "status": "unfunded",
       "sourceIds": [
-        2,
-        3
-      ]
+        2
+      ],
+      "note": "No money for the court in the proposed US$1.2 billion national budget, as reported in October 2026. The report does not name the fiscal year."
     },
     {
       "order": 10,
@@ -136,7 +135,8 @@
       "sourceIds": [
         1,
         6
-      ]
+      ],
+      "note": "An advocacy deadline set by rights groups, not a confirmed date."
     }
   ],
   "signals": [

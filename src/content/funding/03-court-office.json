@@ -1,0 +1,15 @@
+{
+  "order": 3,
+  "group": "funded",
+  "title": "The preparatory court office",
+  "amount": "US$2 million a year",
+  "purpose": "Preparations for the court, through the Ministry of Justice. “That money covers preparations, not the court itself.”",
+  "period": "Yearly, under Executive Order 164 (May 2026). The office is to begin winding down by March 1, 2027.",
+  "stage": "commitment",
+  "evidence": "Executive Order 164 “provides an annual appropriation of US$2 million through the Ministry of Justice” for the Office for the Establishment of the War and Economic Crimes Court (October 2026 report). Human Rights Watch reports the order sets March 1, 2027 for the office to begin dissolution. Neither source says how much has been paid out.",
+  "lookFor": "The office’s quarterly financial reports, which Executive Order 164 requires.",
+  "sourceIds": [
+    2,
+    3
+  ]
+}

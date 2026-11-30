@@ -1,22 +1,13 @@
 ---
 /**
- * "Last verified" stamp plus a collapsible note on how the tracker is sourced.
+ * Collapsible note on how the tracker is sourced.
  * Native <details>: no script, and the browser exposes the open/closed state to screen readers.
  * The source types named here are the ones actually in the register (src/content/sources).
  */
 import SourceRefs from './SourceRefs.astro';
-import { BRIEFING_DATE, BRIEFING_DATE_ISO } from '../data/site';
 ---
 
 <div class="verify">
-  <p class="stamp">
-    <svg viewBox="0 0 16 16" class="h-4 w-4 flex-none" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
-      <path d="M5 8.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
-    </svg>
-    <span>Last verified <time datetime={BRIEFING_DATE_ISO}>{BRIEFING_DATE}</time></span>
-  </p>
-
   <details class="method">
     <summary>How we verify and track</summary>
     <ul>
@@ -34,61 +25,40 @@ import { BRIEFING_DATE, BRIEFING_DATE_ISO } from '../data/site';
         We keep four things apart: what the bill says, what advocates want, what the TRC recommended and what courts
         have decided. We list only people a court has convicted or acquitted.
       </li>
-      <li>We re-check the tracker whenever the bill moves. The date above is the last full check.</li>
+      <li>We re-check the tracker whenever the bill moves. The "Verified" date is the last full check.</li>
     </ul>
     <a href="/about/#method-heading" class="more">More on our method →</a>
   </details>
 </div>
 
 <style>
-  .verify {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.5rem 0.75rem;
-    margin-top: 0.9rem;
-  }
-  .stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    margin: 0;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid var(--color-gold);
-    border-radius: 999px;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: #fff;
-  }
-  .stamp svg { color: var(--color-gold); }
-  .method { flex: 1 1 16rem; max-width: 40rem; }
+  .verify { margin-top: 0.75rem; }
   .method summary {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    padding: 0.35rem 0.85rem;
-    border: 1px dashed var(--color-on-navy-soft);
-    border-radius: 999px;
-    font-size: 0.875rem;
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--color-heading);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 4px;
     cursor: pointer;
     list-style: none;
   }
   .method summary::-webkit-details-marker { display: none; }
-  .method summary::after { content: '+'; margin-left: 0.5rem; font-size: 1.1rem; line-height: 1; color: var(--color-gold); }
+  .method summary::after { content: '+'; margin-left: 0.45rem; font-size: 1.1rem; line-height: 1; color: var(--color-accent); text-decoration: none; }
   .method[open] summary::after { content: '−'; }
   .method ul {
-    margin: 0.75rem 0 0.5rem;
-    padding: 0.9rem 1rem 0.9rem 2rem;
-    border-left: 3px solid var(--color-gold);
-    border-radius: 0.3rem;
-    background: var(--color-navy-2);
-    color: var(--color-on-navy);
+    margin: 0.4rem 0 0.4rem;
+    padding: 0.8rem 1rem 0.8rem 1.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
     font-size: 0.9rem;
     list-style: disc;
   }
   .method li + li { margin-top: 0.4rem; }
-  .more { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: #fff; }
+  .more { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--color-heading); }
 </style>

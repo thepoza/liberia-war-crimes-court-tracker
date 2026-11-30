@@ -1,0 +1,14 @@
+{
+  "order": 2,
+  "group": "funded",
+  "title": "The court itself",
+  "amount": "US$0",
+  "purpose": "A budget line for the Special War Crimes Court.",
+  "period": "Proposed US$1.2 billion national budget. The report does not name the fiscal year.",
+  "stage": "none",
+  "evidence": "Cllr. Jallah A. Barbu, who heads the court office, said the proposed US$1.2 billion national budget “sets aside no money for the court” (reported October 27, 2026). This is the proposed budget, not a passed one.",
+  "lookFor": "The national budget as passed by the Legislature, and whether it adds a line for the court.",
+  "sourceIds": [
+    2
+  ]
+}

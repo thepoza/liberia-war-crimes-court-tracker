@@ -1,0 +1,89 @@
+---
+/** Stage label, period, sources and a "View evidence" disclosure for one funding ledger row. */
+import type { CollectionEntry } from 'astro:content';
+import SourceRefs from './SourceRefs.astro';
+import { FUNDING_STAGE_LABELS } from '../lib/status';
+
+interface Props {
+  r: CollectionEntry<'funding'>;
+}
+const { r } = Astro.props;
+const d = r.data;
+---
+
+<div class="meta">
+  <dl class="m-0 grid gap-1.5 text-sm">
+    <div class="flex flex-wrap items-center gap-2">
+      <dt class="sr-only">Funding stage</dt>
+      <dd class:list={['stage', `stage-${d.stage}`]}>{FUNDING_STAGE_LABELS[d.stage]}</dd>
+    </div>
+    <div>
+      <dt class="inline font-bold text-heading">Period: </dt>
+      <dd class="inline m-0">{d.period}</dd>
+    </div>
+  </dl>
+  <details class="evidence">
+    <summary>View evidence</summary>
+    <div class="evidence-body">
+      <p class="m-0">{d.evidence}</p>
+      <SourceRefs ids={d.sourceIds} variant="chips" />
+      {
+        d.lookFor && (
+          <p class="look">
+            <strong>What to look for next:</strong> {d.lookFor}
+          </p>
+        )
+      }
+    </div>
+  </details>
+</div>
+
+<style>
+  .meta { display: grid; gap: 0.5rem; align-content: start; }
+  .stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .stage::before { font-weight: 700; }
+  .stage-unknown { color: var(--badge-pending-fg); background: var(--badge-pending-bg); border-style: dashed; }
+  .stage-unknown::before { content: '?'; }
+  .stage-none { color: var(--badge-current-fg); background: var(--badge-current-bg); border-style: solid; }
+  .stage-none::before { content: '∅'; }
+  .stage-possible { color: var(--badge-pending-fg); background: var(--badge-pending-bg); border-style: dashed; }
+  .stage-possible::before { content: '?'; }
+  .stage-proposal { color: var(--badge-pending-fg); background: var(--badge-pending-bg); border-style: dotted; }
+  .stage-proposal::before { content: '✎'; }
+  .stage-pledge { color: var(--badge-target-fg); background: var(--badge-target-bg); border-style: dashed; }
+  .stage-pledge::before { content: '◇'; }
+  .stage-commitment { color: var(--badge-target-fg); background: var(--badge-target-bg); }
+  .stage-commitment::before { content: '◆'; }
+  .stage-payment { color: var(--badge-done-fg); background: var(--badge-done-bg); }
+  .stage-payment::before { content: '✓'; }
+  .evidence summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 4px;
+  }
+  .evidence-body {
+    padding: 0.75rem 0.85rem;
+    border-left: 3px solid var(--color-heading);
+    background: var(--color-panel);
+    border-radius: 0 0.35rem 0.35rem 0;
+    font-size: 0.9rem;
+  }
+  .look { margin: 0.6rem 0 0; color: var(--color-soft); }
+</style>

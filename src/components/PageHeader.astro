@@ -1,5 +1,5 @@
 ---
-/** Navy title band for inner pages. Always restates that the court is not yet law (CLAUDE.md rule 1). */
+/** Light title band for inner pages. Always restates that the court is not yet law (CLAUDE.md rule 1). */
 interface Props {
   kicker: string;
   title: string;
@@ -9,11 +9,11 @@ interface Props {
 const { kicker, title, lede } = Astro.props;
 ---
 
-<header class="bg-navy text-white">
-  <div class="wrap py-10 sm:py-14">
-    <p class="mb-2 text-xs font-bold tracking-[0.08em] text-gold uppercase">{kicker}</p>
-    <h1 class="mb-3 max-w-4xl text-4xl text-white sm:text-5xl">{title}</h1>
-    <p class="m-0 max-w-3xl text-lg text-on-navy">{lede}</p>
+<header class="border-b border-line">
+  <div class="wrap py-9 sm:py-12">
+    <p class="kicker mb-2">{kicker}</p>
+    <h1 class="mb-3 max-w-4xl text-4xl sm:text-5xl">{title}</h1>
+    <p class="m-0 max-w-3xl text-lg text-soft">{lede}</p>
     <slot />
   </div>
 </header>

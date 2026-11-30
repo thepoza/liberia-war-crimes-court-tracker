@@ -13,11 +13,16 @@
   --color-on-navy: #c9d3e6;
   --color-on-navy-soft: #9fb0cc;
 
-  --color-bg: #ffffff;
+  /* Light editorial canvas: warm ivory page, white evidence cards. */
+  --color-bg: #fbf8f2;
+  --color-surface: #ffffff;
   --color-ink: #121826;
   --color-soft: #4f5868;
-  --color-line: #d9dee8;
-  --color-panel: #f5f7fa;
+  --color-line: #e2dccf;
+  --color-panel: #f4efe4;
+  --color-red-soft: #fdf0f1;
+  --color-flag-red: #bf0a30;
+  --color-flag-blue: #002868;
   --color-heading: #0e1f3d;
   --color-accent: #b00e28;
 
@@ -42,10 +47,12 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #0a1222;
+    --color-surface: #101b30;
     --color-ink: #e8ecf3;
     --color-soft: #a7b2c4;
     --color-line: #2a3a57;
-    --color-panel: #111c31;
+    --color-panel: #0d172a;
+    --color-red-soft: #2a0f16;
     --color-heading: #f2f4f8;
     --color-accent: #ff8a9b;
 
@@ -64,7 +71,7 @@
 
 @layer base {
   html {
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
     color-scheme: light dark;
   }
@@ -113,10 +120,10 @@
     @apply mb-1 text-xs font-bold tracking-[0.08em] text-accent uppercase;
   }
   .callout {
-    @apply rounded-md border border-line border-l-4 border-l-gold bg-panel p-4 sm:p-5;
+    @apply rounded-md border border-line border-l-4 border-l-heading bg-surface p-4 sm:p-5;
   }
   .callout-red {
-    @apply rounded-md border border-line border-l-4 border-l-red bg-panel p-4 sm:p-5;
+    @apply rounded-md border border-line border-l-4 border-l-red bg-surface p-4 sm:p-5;
   }
 
   /* CSS-only filter pills: a radio group styled as buttons. Works without JavaScript. */
@@ -127,7 +134,7 @@
     @apply mb-2 w-full text-sm font-bold text-soft;
   }
   .pill {
-    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-4 text-sm font-medium text-ink;
+    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink;
   }
   .pill input {
     @apply absolute inset-0 m-0 cursor-pointer opacity-0;
@@ -137,7 +144,7 @@
   }
   @media (prefers-color-scheme: dark) {
     .pill:has(input:checked) {
-      @apply border-gold bg-gold text-navy;
+      @apply border-ink bg-ink text-navy;
     }
   }
   .pill:has(input:checked)::before {
@@ -145,7 +152,20 @@
     font-weight: 700;
   }
   .pill:has(input:focus-visible) {
-    outline: 2px solid var(--color-gold);
+    outline: 3px solid var(--focus-ring, var(--color-heading));
     outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-gold);
+  }
+
+  /* Buttons shared by hero, briefing and funding sections. */
+  .btn-red,
+  .btn-outline {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-bold no-underline;
+  }
+  .btn-red {
+    @apply bg-red text-white hover:bg-[#a50d26];
+  }
+  .btn-outline {
+    @apply border-2 border-heading text-heading hover:bg-panel;
   }
 }

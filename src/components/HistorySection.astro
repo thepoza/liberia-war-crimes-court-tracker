@@ -1,0 +1,119 @@
+---
+/**
+ * "How Liberia got here": five sourced milestones from the timeline collection.
+ * Date, title and summary stay visible; native <details> reveals the context.
+ * A short summary of court outcomes abroad sits beside it, linking to /cases/.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import SourceRefs from './SourceRefs.astro';
+import LegalIcon from './LegalIcon.astro';
+
+const ids = [
+  '1989-2003-civil-wars',
+  '2003-accra-peace-agreement',
+  '2009-trc-recommends-court',
+  '2024-04-legislature-resolution',
+  '2024-05-court-office-created',
+];
+const items = (await Promise.all(ids.map((id) => getEntry('timeline', id)))).filter((x) => x !== undefined);
+if (items.length !== ids.length) throw new Error('HistorySection: a timeline entry is missing');
+
+const cases = await getCollection('cases');
+const acquittals = cases.filter((c) => /acquit/i.test(c.data.outcome)).length;
+const convictions = cases.length - acquittals;
+const countries = [...new Set(cases.map((c) => c.data.country))].sort();
+const listFmt = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+const caseSources = [...new Set(cases.flatMap((c) => c.data.sourceIds))];
+---
+
+<section id="history" class="history" aria-labelledby="history-heading">
+  <div class="wrap grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div>
+      <p class="kicker">Background</p>
+      <h2 id="history-heading" class="mb-2 text-3xl sm:text-4xl">How Liberia got here</h2>
+      <p class="mb-6 max-w-2xl text-soft">From the civil wars to the push for a court. Open any step for context.</p>
+
+      <ol class="milestones">
+        {
+          items.map((e) => (
+            <li>
+              <details>
+                <summary>
+                  <time datetime={e.data.isoDate} class="ms-date">{e.data.dateLabel}</time>
+                  <span class="ms-text">
+                    <span class="ms-title">{e.data.title}</span>
+                    <span class="ms-detail">{e.data.detail}</span>
+                  </span>
+                  <span class="ms-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="ms-context">
+                  {e.data.context && <p class="m-0">{e.data.context}</p>}
+                  <SourceRefs ids={e.data.sourceIds} variant="chips" />
+                  <a href={`/timeline/#event-${e.id}`} class="ms-link">See it on the full timeline →</a>
+                </div>
+              </details>
+            </li>
+          ))
+        }
+      </ol>
+      <a href="/timeline/" class="btn-outline mt-6">Full timeline, 1989 to 2027</a>
+    </div>
+
+    <aside class="abroad" aria-labelledby="abroad-heading">
+      <LegalIcon name="courthouse" size={44} />
+      <p class="kicker mt-3">Court outcomes</p>
+      <h3 id="abroad-heading" class="mb-2 text-2xl">Meanwhile, courts abroad</h3>
+      <p class="mb-3">
+        With no court at home yet, cases tied to Liberia’s wars have been tried in other countries:{' '}
+        <strong>{cases.length} outcomes</strong>, {convictions} convictions and {acquittals} acquittal{acquittals === 1 ? '' : 's'},
+        in {listFmt.format(countries.map((c) => (c === 'United States' ? 'the United States' : c)))}.
+        <SourceRefs ids={caseSources} />
+      </p>
+      <p class="mb-4 text-sm text-soft">
+        We list only people a court has convicted or acquitted. Anyone charged is presumed innocent until a court decides.
+      </p>
+      <a href="/cases/" class="font-bold text-heading">See the cases abroad →</a>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .milestones { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .milestones li { border-bottom: 1px solid var(--color-line); }
+  .milestones summary {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 1.5rem;
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.9rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .milestones summary::-webkit-details-marker { display: none; }
+  .ms-date { font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .ms-text { display: grid; gap: 0.15rem; }
+  .ms-title { font-weight: 700; color: var(--color-heading); }
+  .ms-detail { font-size: 0.95rem; color: var(--color-soft); }
+  .ms-toggle::before { content: '+'; display: block; font-size: 1.35rem; line-height: 1; color: var(--color-heading); text-align: center; }
+  details[open] .ms-toggle::before { content: '−'; }
+  .ms-context {
+    margin: 0 0 1rem 6.25rem;
+    padding: 0.75rem 0.9rem;
+    border-left: 3px solid var(--color-heading);
+    background: var(--color-surface);
+    border-radius: 0 0.35rem 0.35rem 0;
+  }
+  .ms-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--color-heading); }
+  @media (max-width: 479px) {
+    .milestones summary { grid-template-columns: minmax(0, 1fr) 1.5rem; }
+    .ms-date { grid-column: 1 / -1; margin-bottom: -0.5rem; }
+    .ms-context { margin-left: 0; }
+  }
+  .abroad {
+    align-self: start;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+  }
+</style>

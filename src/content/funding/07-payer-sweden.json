@@ -1,0 +1,14 @@
+{
+  "order": 7,
+  "group": "payer",
+  "title": "Sweden",
+  "amount": null,
+  "purpose": "Funds given to the UN to support the effort.",
+  "period": "Not stated",
+  "stage": "payment",
+  "evidence": "“The Swedish government has provided funds to the U.N. to be used to support the effort.” No amount is reported. Human Rights Watch also notes Sweden’s upcoming closure of its embassy in Monrovia.",
+  "lookFor": "The amount and period of Sweden’s contribution.",
+  "sourceIds": [
+    3
+  ]
+}

@@ -44,3 +44,25 @@ export const CASE_CATEGORY_LABELS = {
   'war-crimes-atrocity': 'War Crimes & Atrocity',
   'immigration-perjury': 'Immigration & Perjury',
 } as const satisfies Record<CaseCategory, string>;
+
+/** Funding ledger groups, in homepage order. */
+export const FUNDING_GROUPS = ['cost', 'funded', 'payer'] as const;
+export type FundingGroup = (typeof FUNDING_GROUPS)[number];
+
+/**
+ * How far a funding item has got, from the evidence. Always shown as a text label (rule 5).
+ * unknown: no figure in the sources · none: nothing allocated · possible: a channel that could pay, nothing promised ·
+ * proposal: a call or plan, not yet agreed · pledge: promised, no money reported ·
+ * commitment: set aside or programmed · payment: money reported as provided.
+ */
+export const FUNDING_STAGES = ['unknown', 'none', 'possible', 'proposal', 'pledge', 'commitment', 'payment'] as const;
+export type FundingStage = (typeof FUNDING_STAGES)[number];
+export const FUNDING_STAGE_LABELS: Record<FundingStage, string> = {
+  unknown: 'No estimate found',
+  none: 'Nothing allocated',
+  possible: 'Possible source',
+  proposal: 'Proposal',
+  pledge: 'Pledge, not paid',
+  commitment: 'Commitment',
+  payment: 'Payment',
+};

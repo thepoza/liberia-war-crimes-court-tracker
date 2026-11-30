@@ -1,0 +1,14 @@
+{
+  "order": 8,
+  "group": "payer",
+  "title": "United States",
+  "amount": null,
+  "purpose": "Pledged support for the accountability effort.",
+  "period": "Not stated",
+  "stage": "pledge",
+  "evidence": "Human Rights Watch reports that “none of those pledges has thus far resulted in financial assistance.”",
+  "lookFor": "A US funding announcement with an amount.",
+  "sourceIds": [
+    3
+  ]
+}

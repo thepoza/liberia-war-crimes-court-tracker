@@ -1,0 +1,79 @@
+---
+/**
+ * Small family of line icons: funding ledger, legislative document, courthouse.
+ * Lottie-style "draw-on" motion done in CSS, not a Lottie player, to keep the page light.
+ * The static drawing is the default; motion runs once only when the reader has not asked
+ * for reduced motion.
+ */
+interface Props {
+  name: 'ledger' | 'document' | 'courthouse';
+  size?: number;
+  class?: string;
+  /** Play the one-time draw-on animation (used in the hero only; static everywhere else). */
+  animate?: boolean;
+}
+const { name, size = 44, class: className, animate = false } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 48 48"
+  width={size}
+  height={size}
+  class:list={['legal-icon', animate && 'is-animated', className]}
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {
+    name === 'ledger' && (
+      <>
+        <rect class="draw" x="9" y="6" width="30" height="36" rx="3" pathLength="1" />
+        <path class="draw d2" d="M9 14h30M16 6v36" pathLength="1" />
+        <path class="draw d3" d="M21 22h12M21 28h12M21 34h7" pathLength="1" />
+        <circle class="accent" cx="34" cy="34" r="0.1" stroke-width="5" />
+      </>
+    )
+  }
+  {
+    name === 'document' && (
+      <>
+        <path class="draw" d="M13 5h16l8 8v30H13z" pathLength="1" />
+        <path class="draw d2" d="M29 5v8h8" pathLength="1" />
+        <path class="draw d3" d="M18 21h14M18 27h14M18 33h9" pathLength="1" />
+        <path class="accent" d="M30 38l2.5 2.5L37 35" />
+      </>
+    )
+  }
+  {
+    name === 'courthouse' && (
+      <>
+        <path class="draw" d="M6 17L24 7l18 10z" pathLength="1" />
+        <path class="draw d2" d="M10 21v15M17 21v15M24 21v15M31 21v15M38 21v15" pathLength="1" />
+        <path class="draw d3" d="M7 17h34M6 36h36M4 41h40" pathLength="1" />
+        <circle class="accent" cx="24" cy="13" r="1.6" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .legal-icon { flex: none; color: var(--color-heading); }
+  .legal-icon .accent { color: var(--color-red); stroke: var(--color-red); fill: var(--color-red); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-animated .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: legal-draw 900ms ease-out forwards;
+    }
+    .is-animated .d2 { animation-delay: 250ms; }
+    .is-animated .d3 { animation-delay: 500ms; }
+    .is-animated .accent { opacity: 0; animation: legal-pop 300ms ease-out 1s forwards; }
+  }
+  @keyframes legal-draw { to { stroke-dashoffset: 0; } }
+  @keyframes legal-pop { to { opacity: 1; } }
+</style>
