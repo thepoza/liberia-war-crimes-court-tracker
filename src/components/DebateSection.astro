@@ -1,0 +1,307 @@
+---
+/**
+ * "Court or reconciliation?" — the public debate, both sides, sourced, plus a short reader questionnaire.
+ * Arguments are advocacy positions and reported views, labelled as such (CLAUDE.md rule 1).
+ * No individuals are named (rule 3). Answers post to the same Formspree endpoint as the sign-up form,
+ * tagged with form_type=debate; nothing readers write is published.
+ */
+import SourceRefs from './SourceRefs.astro';
+import { SIGNUP_ENDPOINT } from '../data/site';
+
+const endpoint = import.meta.env.PUBLIC_SIGNUP_ENDPOINT || SIGNUP_ENDPOINT;
+
+const forCourt = [
+  {
+    title: 'No one has faced trial at home',
+    text: 'Human Rights Watch says “no one has been held to account in Liberia for grave crimes during the conflicts.” The only trials so far have been abroad.',
+    sourceIds: [3, 15],
+  },
+  {
+    title: 'The TRC asked for a court',
+    text: 'The Truth and Reconciliation Commission recommended a special court in its 2009 final report. Its recommendations are not findings of guilt.',
+    sourceIds: [15, 3],
+  },
+  {
+    title: 'Justice as a right for victims',
+    text: '“Accountability is not about vengeance. It is about fulfilling the rights of victims,” a US lawmaker said, as quoted by Human Rights Watch.',
+    sourceIds: [15],
+  },
+  {
+    title: 'Time is running out',
+    text: 'Civitas Maxima warns that “victims, witnesses and perpetrators continue to age,” so “it is critical justice does not arrive too late.”',
+    sourceIds: [8],
+  },
+];
+
+const doubts = [
+  {
+    title: 'Revisit the TRC’s call for trials',
+    text: 'In 2021, a Senate proposal for a Transitional Justice Commission would have revisited the TRC’s recommendation to prosecute. Human Rights Watch said it would “impede progress on accountability.”',
+    sourceIds: [15],
+  },
+  {
+    title: 'Opposition in office',
+    text: 'Some people named in the TRC report went on to hold public office, including a senator who openly opposed a war crimes court.',
+    sourceIds: [15],
+  },
+  {
+    title: 'Other needs come first',
+    text: 'Some US Embassy staff reportedly said Liberians were sometimes more focused on meeting basic needs. Human Rights Watch disagreed.',
+    sourceIds: [15],
+  },
+  {
+    title: 'The money is not there',
+    text: 'Cost has been raised as a reason to wait. Civitas Maxima says the argument that there are not enough funds “rings hollow.”',
+    sourceIds: [8],
+  },
+];
+
+const stances = [
+  { value: 'court-needed', label: 'Yes, Liberia needs a war crimes court' },
+  { value: 'both', label: 'Both: a court and reconciliation together' },
+  { value: 'reconciliation-only', label: 'No, reconciliation without trials is enough' },
+  { value: 'not-sure', label: 'I’m not sure yet' },
+];
+const priorities = ['Justice for victims', 'Lasting peace', 'The truth about what happened', 'Fair trials for anyone accused', 'The cost'];
+---
+
+<section id="debate" class="debate" aria-labelledby="debate-heading">
+  <div class="wrap py-12 sm:py-16">
+    <p class="kicker">The debate · Have your say</p>
+    <h2 id="debate-heading" class="mb-2 text-3xl sm:text-4xl">Court or reconciliation: what brings lasting peace?</h2>
+    <p class="mb-8 max-w-2xl text-soft">
+      Some Liberians want trials. Others ask whether reconciliation alone is enough. Here is what each side has said on
+      the public record. Then tell us what you think.
+    </p>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="side side-for">
+        <h3 class="side-head">
+          <span class="side-tag">Advocacy position</span>
+          The case made for a court
+        </h3>
+        <ul class="points">
+          {
+            forCourt.map((p) => (
+              <li>
+                <p class="pt">{p.title}</p>
+                <p class="m-0">
+                  {p.text}
+                  <SourceRefs ids={p.sourceIds} />
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="side side-against">
+        <h3 class="side-head">
+          <span class="side-tag">Reported views</span>
+          Doubts and alternatives raised
+        </h3>
+        <ul class="points">
+          {
+            doubts.map((p) => (
+              <li>
+                <p class="pt">{p.title}</p>
+                <p class="m-0">
+                  {p.text}
+                  <SourceRefs ids={p.sourceIds} />
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="form-row">
+    <form class="debate-form" action={endpoint} method="POST" data-endpoint={endpoint ? 'set' : 'unset'} aria-labelledby="debate-form-heading">
+      <h3 id="debate-form-heading" class="mb-1 text-2xl">What do you think?</h3>
+      <p class="mb-5 text-sm text-soft">Three quick questions. No email needed. We read every answer and never publish names.</p>
+      <input type="hidden" name="_subject" value="Court debate answer" />
+      <input type="hidden" name="form_type" value="debate" />
+      <div class="hp" aria-hidden="true">
+        <label>Leave this field empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <fieldset class="q">
+        <legend>1. Does Liberia need a war crimes court? <span class="req">(required)</span></legend>
+        <div class="choices">
+          {
+            stances.map((s, i) => (
+              <label class="choice">
+                <input type="radio" name="stance" value={s.value} required={i === 0} />
+                <span>{s.label}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p id="stance-err" class="err" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend>2. What matters most to you? <span class="opt">(pick any)</span></legend>
+        <div class="choices">
+          {
+            priorities.map((p) => (
+              <label class="choice">
+                <input type="checkbox" name="priorities" value={p} />
+                <span>{p}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="q">
+        <label for="debate-why" class="legend-like">3. Why? Or what would you ask lawmakers? <span class="opt">(optional)</span></label>
+        <p id="debate-why-help" class="mb-2 text-sm text-soft">Please don’t name individuals. Share a source if you have one.</p>
+        <textarea id="debate-why" name="comment" rows="4" maxlength="800" aria-describedby="debate-why-help"></textarea>
+      </div>
+
+      <div class="q">
+        <label for="debate-where" class="legend-like">Where are you? <span class="opt">(optional)</span></label>
+        <select id="debate-where" name="where">
+          <option value="">Prefer not to say</option>
+          <option>In Liberia</option>
+          <option>Liberian in the diaspora</option>
+          <option>Elsewhere</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-red submit">Send my answer</button>
+      <p class="status m-0 min-h-6" role="status" aria-live="polite"></p>
+    </form>
+    <aside class="form-aside" aria-label="About this question">
+      <p class="gap-note">
+      <strong>A gap in the record.</strong> We have not yet found a verified public source that sets out the full case for
+      reconciliation without trials. If you know of one, share it below and we will check it.
+    </p>
+
+      <p class="aside-text">
+        <strong>Why we ask.</strong> Lawmakers have indicated action on the bill in January 2027.<SourceRefs ids={[1, 2]} /> Your answers help us see which
+        questions readers at home and in the diaspora want answered, so we can follow them up with sources.
+      </p>
+      <p class="aside-text">
+        Answers are anonymous unless you add your name in the comment. We do not publish what you write.
+      </p>
+    </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .debate { border-top: 4px solid var(--color-gold); background: var(--color-surface); }
+  .side { padding: 1.1rem 1.2rem; border: 1px solid var(--color-line); border-radius: 0.5rem; background: var(--color-bg); }
+  .side-for { border-top: 5px solid var(--color-heading); }
+  .side-against { border-top: 5px dashed var(--color-red); }
+  .side-head { display: grid; gap: 0.3rem; margin: 0 0 0.75rem; font-size: 1.35rem; }
+  .side-tag {
+    justify-self: start;
+    padding: 0.05rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+  .points { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+  .points li { padding-left: 0.85rem; border-left: 3px solid var(--color-line); font-size: 0.95rem; }
+  .pt { margin: 0 0 0.15rem; font-weight: 700; color: var(--color-heading); }
+  .form-row { display: grid; gap: 1.5rem; margin-top: 2rem; }
+  @media (min-width: 1024px) { .form-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+  .aside-text { margin: 0 0 0.9rem; font-size: 0.95rem; color: var(--color-soft); }
+  .aside-text strong { color: var(--color-heading); }
+  .gap-note {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--color-gold);
+    background: var(--color-panel);
+    border-radius: 0 0.4rem 0.4rem 0;
+    font-size: 0.95rem;
+  }
+  .debate-form {
+    max-width: 44rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.6rem;
+    background: var(--color-surface);
+    box-shadow: 0 10px 30px #0e1f3d14;
+  }
+  .q { margin: 0 0 1.25rem; padding: 0; border: 0; }
+  .q legend, .legend-like { display: block; margin-bottom: 0.5rem; font-weight: 700; color: var(--color-heading); }
+  .req, .opt { font-weight: 500; font-size: 0.85rem; color: var(--color-soft); }
+  .choices { display: grid; gap: 0.4rem; }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-bg);
+    cursor: pointer;
+  }
+  .choice:has(input:checked) { border-color: var(--color-heading); background: var(--color-panel); font-weight: 700; }
+  .choice input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--color-red); }
+  textarea, select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--color-soft);
+    border-radius: 0.4rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+  }
+  select { min-height: 2.75rem; }
+  .err { margin: 0.35rem 0 0; font-size: 0.875rem; font-weight: 700; color: var(--color-accent); }
+  .hp { position: absolute; left: -9999px; }
+  .status { margin-top: 0.75rem !important; font-weight: 700; }
+  .status.is-ok { color: var(--color-green); }
+  .status.is-error { color: var(--color-accent); }
+</style>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.debate-form')) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const err = form.querySelector<HTMLElement>('#stance-err')!;
+    const button = form.querySelector<HTMLButtonElement>('.submit')!;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.className = 'status m-0 min-h-6';
+      status.textContent = '';
+      if (!form.querySelector('input[name="stance"]:checked')) {
+        err.textContent = 'Please choose an answer to question 1.';
+        form.querySelector<HTMLInputElement>('input[name="stance"]')?.focus();
+        return;
+      }
+      err.textContent = '';
+      if (form.dataset.endpoint !== 'set') {
+        status.classList.add('is-error');
+        status.textContent = 'Answers are not connected yet, so nothing was sent.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (res.ok) {
+          form.reset();
+          status.classList.add('is-ok');
+          status.textContent = '✓ Thank you. Your answer was sent.';
+          return;
+        }
+        status.classList.add('is-error');
+        status.textContent = "Sorry, that didn't go through. Please try again.";
+      } catch {
+        HTMLFormElement.prototype.submit.call(form);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

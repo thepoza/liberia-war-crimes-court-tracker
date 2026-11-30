@@ -28,7 +28,9 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
         <LegalIcon name="courthouse" size={30} animate class="hidden sm:block" />
         Liberia’s war crimes court tracker
       </p>
-      <h1 id="hero-heading" class="mb-4 text-[2.35rem] leading-[1.05] sm:text-6xl">Liberia’s war crimes court: where it stands</h1>
+      <h1 id="hero-heading" class="mb-4 text-[1.95rem] leading-[1.08] sm:text-5xl xl:text-[3.4rem]">
+        Liberia’s war crimes court: where it stands<span class="gold" aria-hidden="true"></span>
+      </h1>
       <p class="deck mb-5 max-w-xl text-lg text-soft">
         A proposed Special War Crimes Court would try war crimes, crimes against humanity and other grave crimes
         committed from 1979 onward. The bill is before the Senate. Follow each step to a working court, and where the
@@ -65,6 +67,12 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
         </a>
         <a href="#funding" class="btn-outline">Where will the money come from?</a>
       </div>
+      <a href="#debate" class="say">
+        <span class="say-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M3 4.5h14v8H9l-4 3.5v-3.5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+        </span>
+        <span><strong>Court or reconciliation?</strong> Read both sides and have your say →</span>
+      </a>
     </div>
 
     <aside id="status" class="status-panel" aria-labelledby="status-label">
@@ -115,10 +123,27 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
 </section>
 
 <style>
+  /* Faded scales-of-justice pattern over a soft wash, framed by gold trim. */
   .hero {
-    border-bottom: 1px solid var(--color-line);
+    position: relative;
+    border-top: 4px solid var(--color-gold);
+    border-bottom: 4px solid var(--color-gold);
+    box-shadow: inset 0 -1px 0 #d4a72c66, inset 0 1px 0 #d4a72c66;
     background:
-      linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg) 70%);
+      linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 55%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 80%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='0.11' fill='none' stroke='%230e1f3d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2820 18%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3Ccircle cx='30' cy='6' r='2.5'/%3E%3C/g%3E%3Cg transform='translate%2890 88%29 scale%28.55%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
+      var(--color-bg);
+  }
+  .hero > .wrap { position: relative; }
+  .hero h1 { text-transform: uppercase; letter-spacing: 0.01em; }
+  .hero h1 .gold { display: block; width: 4.5rem; height: 4px; margin-top: 0.9rem; background: var(--color-gold); border-radius: 2px; }
+  @media (prefers-color-scheme: dark) {
+    .hero {
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 55%, transparent) 0%, color-mix(in srgb, var(--color-bg) 30%, transparent) 80%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg opacity='0.11' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2820 18%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3Ccircle cx='30' cy='6' r='2.5'/%3E%3C/g%3E%3Cg transform='translate%2890 88%29 scale%28.55%29'%3E%3Cpath d='M30 6v44M18 54h24M30 10H8m22 0h22M8 10l-7 17h14zM52 10l-7 17h14z'/%3E%3Cpath d='M1 27a7 4 0 0 0 14 0M45 27a7 4 0 0 0 14 0'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 140px 140px,
+        var(--color-bg);
+    }
   }
   .eyebrow {
     display: flex;
@@ -157,6 +182,24 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
   .status-facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; }
   .verified { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--color-soft); }
   .verified a { font-weight: 700; color: var(--color-heading); text-underline-offset: 3px; }
+  .say {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    max-width: 34rem;
+    min-height: 3rem;
+    margin-top: 0.9rem;
+    padding: 0.6rem 0.9rem;
+    border: 2px solid var(--color-gold);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--color-gold) 12%, var(--color-surface));
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .say strong { color: var(--color-heading); }
+  .say:hover { background: color-mix(in srgb, var(--color-gold) 22%, var(--color-surface)); }
+  .say-icon { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-heading); color: var(--color-bg); }
+  .say-icon svg { width: 1.1rem; height: 1.1rem; }
   .meter {
     display: grid;
     gap: 0.5rem;
@@ -200,6 +243,7 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
     .meter { order: 4; margin: 0; }
     .status-panel { order: 5; }
     .actions { order: 6; }
-    .verify-slot { order: 7; margin-top: -0.75rem; }
+    .say { order: 7; margin-top: -0.25rem; }
+    .verify-slot { order: 8; margin-top: -0.75rem; }
   }
 </style>

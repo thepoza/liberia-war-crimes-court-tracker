@@ -3,6 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
 import CourtBrief from '../components/CourtBrief.astro';
+import DebateSection from '../components/DebateSection.astro';
 import FundingSection from '../components/FundingSection.astro';
 import PipelineStepper from '../components/PipelineStepper.astro';
 import HistorySection from '../components/HistorySection.astro';
@@ -92,7 +93,10 @@ const disputed = (await getCollection('provisions'))
     </div>
   </section>
 
-  <section class="wrap py-12 sm:py-16" aria-labelledby="signals-heading">
+  <DebateSection />
+
+  <section class="border-y border-line bg-panel" aria-labelledby="signals-heading">
+   <div class="wrap py-12 sm:py-16">
     <p class="kicker">What to watch</p>
     <h2 id="signals-heading" class="mb-6 text-3xl sm:text-4xl">Three signals in the next twelve months</h2>
     <ol class="grid list-none gap-4 p-0 md:grid-cols-3">
@@ -111,6 +115,7 @@ const disputed = (await getCollection('provisions'))
         ))
       }
     </ol>
+   </div>
   </section>
 
   <BriefingShowcase />
