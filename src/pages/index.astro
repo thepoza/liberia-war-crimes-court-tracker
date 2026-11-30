@@ -5,6 +5,9 @@ import PipelineStepper from '../components/PipelineStepper.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import SourceRefs from '../components/SourceRefs.astro';
 import AlertSignup from '../components/AlertSignup.astro';
+import StatusScorecard from '../components/StatusScorecard.astro';
+import HowWeVerify from '../components/HowWeVerify.astro';
+import BriefingShowcase from '../components/BriefingShowcase.astro';
 
 const status = await getEntry('tracker', 'status');
 if (!status) throw new Error('Missing src/content/tracker/status.json');
@@ -25,7 +28,8 @@ const disputed = (await getCollection('provisions'))
         <div>
           <p class="mb-2 text-xs font-bold tracking-[0.08em] text-gold uppercase">War Crimes Court Tracker</p>
           <h1 id="status-heading" class="mb-3 text-4xl text-white sm:text-5xl lg:text-6xl">{t.headline}</h1>
-          <p class="m-0 text-sm text-on-navy-soft">Tracker current to {t.asOfDate} · Liberia Decoded civic desk</p>
+          <p class="m-0 text-sm text-on-navy-soft">Liberia Decoded civic desk</p>
+          <HowWeVerify />
         </div>
         <div id="status" class="rounded border-l-4 border-red bg-navy-2 p-5" role="note" aria-label="Court status">
           <p class="mb-1 flex items-center gap-2 font-display text-2xl font-bold">
@@ -42,7 +46,16 @@ const disputed = (await getCollection('provisions'))
         </div>
       </div>
 
-      <ul class="mt-10 grid list-none gap-4 p-0 sm:grid-cols-3" aria-label="Key figures">
+      <div class="mt-8">
+        <StatusScorecard />
+      </div>
+
+      <div class="mt-12">
+        <PipelineStepper />
+      </div>
+
+      <h2 class="mt-12 mb-4 text-2xl text-white">By the numbers</h2>
+      <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-3" aria-label="Key figures">
         {
           t.kpis.map((k) => (
             <li class="rounded border-t-4 border-gold bg-navy-2 p-5">
@@ -57,9 +70,6 @@ const disputed = (await getCollection('provisions'))
         }
       </ul>
 
-      <div class="mt-12">
-        <PipelineStepper />
-      </div>
     </div>
   </section>
 
@@ -121,6 +131,8 @@ const disputed = (await getCollection('provisions'))
       </ul>
     </div>
   </section>
+
+  <BriefingShowcase />
 
   <AlertSignup />
 </BaseLayout>

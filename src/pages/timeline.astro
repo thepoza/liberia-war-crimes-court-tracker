@@ -2,10 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import TimelineFeed from '../components/TimelineFeed.astro';
+import { getCollection } from 'astro:content';
+import { datasetFor } from '../lib/structured-data';
+
+const events = await getCollection('timeline');
+const dataset = await datasetFor({
+  path: '/timeline/',
+  name: 'Timeline of the proposed Special War Crimes Court for Liberia',
+  description: `${events.length} dated, sourced events from the 1989–2003 civil wars and the 2009 TRC report to the November 2027 target for a working court. The court is not yet law.`,
+  keywords: ['Liberia', 'war crimes court', 'Truth and Reconciliation Commission', 'transitional justice', 'timeline'],
+  sourceIds: events.flatMap((e) => e.data.sourceIds),
+  temporalCoverage: '1989/2027',
+});
 ---
 
 <BaseLayout
   title="Timeline"
+  structuredData={dataset}
   description="The long road to a war crimes court in Liberia, from the 1989–2003 civil wars and the 2009 TRC report to the November 2027 target."
 >
   <PageHeader

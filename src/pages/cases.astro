@@ -2,10 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ForeignCasesGrid from '../components/ForeignCasesGrid.astro';
+import { getCollection } from 'astro:content';
+import { datasetFor } from '../lib/structured-data';
+
+const cases = await getCollection('cases');
+const dataset = await datasetFor({
+  path: '/cases/',
+  name: 'Court outcomes abroad tied to Liberia’s civil wars',
+  description: `${cases.length} convictions and acquittals handed down by courts in Switzerland, France, Finland and the United States in cases tied to Liberia's civil wars. Lists only people a court has convicted or acquitted.`,
+  keywords: ['Liberia', 'war crimes', 'universal jurisdiction', 'court outcomes', 'convictions'],
+  sourceIds: cases.flatMap((c) => c.data.sourceIds),
+  temporalCoverage: '2008/2026',
+});
 ---
 
 <BaseLayout
   title="Cases Abroad"
+  structuredData={dataset}
   description="Trials tied to Liberia's civil wars held in Switzerland, France, Finland and the United States: convictions and acquittals on the public record."
 >
   <PageHeader

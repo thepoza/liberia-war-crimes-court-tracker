@@ -1,0 +1,139 @@
+---
+/**
+ * One small preview panel per source in the register, rendered once per page by BaseLayout.
+ * Uses the native Popover API: Esc and clicking outside close it with no extra code.
+ * The script only intercepts citation clicks when popovers are supported; otherwise the
+ * citation stays a plain link to /about/#source-N.
+ */
+import { getCollection } from 'astro:content';
+import { hostOf, splitCitation } from '../lib/sources';
+
+const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.data.id);
+---
+
+{
+  sources.map((s) => {
+    const { publisher, title, date } = splitCitation(s.data.citation);
+    const id = s.data.id;
+    return (
+      <div id={`src-pop-${id}`} popover class="src-pop" role="dialog" aria-labelledby={`src-pop-${id}-title`}>
+        <div class="flex items-start justify-between gap-3">
+          <p class="m-0 text-xs font-bold tracking-[0.08em] text-soft uppercase">Source {id}</p>
+          <button
+            type="button"
+            class="close"
+            popovertarget={`src-pop-${id}`}
+            popovertargetaction="hide"
+            aria-label={`Close source ${id}`}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <p id={`src-pop-${id}-title`} class="mt-1 mb-2 font-display text-lg leading-snug font-bold text-heading">
+          {title}
+        </p>
+        {publisher && <p class="m-0 font-medium">{publisher}</p>}
+        {date && <p class="m-0 text-sm text-soft">{date}</p>}
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a class="btn-primary" href={s.data.url} rel="noopener" target="_blank">
+            Open at {hostOf(s.data.url)}<span class="sr-only"> (opens in a new tab)</span> ↗
+          </a>
+          <a class="btn-ghost" href={`/about/#source-${id}`}>All sources</a>
+        </div>
+      </div>
+    );
+  })
+}
+
+<script>
+  const supported = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+  if (supported) {
+    let opener: HTMLAnchorElement | null = null;
+
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-src]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const pop = document.getElementById(`src-pop-${link.dataset.src}`);
+      if (!pop) return;
+      e.preventDefault();
+      opener = link;
+      pop.showPopover();
+      link.setAttribute('aria-expanded', 'true');
+      pop.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    });
+
+    document.querySelectorAll<HTMLElement>('.src-pop').forEach((pop) => {
+      pop.addEventListener('toggle', (ev) => {
+        if ((ev as ToggleEvent).newState !== 'closed') return;
+        document
+          .querySelectorAll(`a[aria-controls="${pop.id}"][aria-expanded="true"]`)
+          .forEach((a) => a.setAttribute('aria-expanded', 'false'));
+        opener?.focus({ preventScroll: true });
+        opener = null;
+      });
+    });
+  }
+</script>
+
+<style>
+  .src-pop {
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--color-gold);
+    border-radius: 0.6rem;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    box-shadow: 0 18px 50px #0e1f3d55;
+  }
+  .src-pop::backdrop {
+    background: #0e1f3d66;
+  }
+  /* Phones: a bottom sheet within thumb reach. */
+  @media (max-width: 479px) {
+    .src-pop {
+      width: 100%;
+      max-width: none;
+      margin: auto 0 0;
+      border-radius: 0.9rem 0.9rem 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .src-pop:popover-open {
+      animation: src-in 140ms ease-out;
+    }
+    @keyframes src-in {
+      from { opacity: 0; transform: translateY(8px); }
+    }
+  }
+  .close {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.6rem -0.75rem 0 0;
+    border-radius: 999px;
+    color: var(--color-soft);
+    cursor: pointer;
+  }
+  .close:hover { background: var(--color-panel); color: var(--color-ink); }
+  .btn-primary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.4rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--color-navy); color: #fff; }
+  .btn-primary:hover { background: var(--color-navy-2); }
+  .btn-ghost { border: 1px solid var(--color-line); color: var(--color-ink); }
+  .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent); }
+</style>

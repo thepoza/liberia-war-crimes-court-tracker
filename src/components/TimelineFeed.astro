@@ -34,12 +34,12 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
 
   <fieldset class="pills mb-6">
     <legend>Show events</legend>
-    <label class="pill"><input type="radio" name="phase-filter" value="all" checked />All</label>
+    <label class="pill"><input type="radio" name="phase-filter" value="all" checked />All ({events.length})</label>
     {
       TIMELINE_PHASES.map((ph) => (
         <label class="pill">
           <input type="radio" name="phase-filter" value={ph} />
-          {PHASE_LABELS[ph]}
+          {PHASE_LABELS[ph]} ({events.filter((e) => e.data.phase === ph).length})
         </label>
       ))
     }
@@ -74,17 +74,16 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
           <aside class="callout" aria-labelledby="delay-heading">
             <p class="kicker">Context</p>
             <h3 id="delay-heading" class="mb-3 text-xl">Why it has taken so long</h3>
-            <dl class="m-0 grid gap-3">
+            <ul class="m-0 grid list-none gap-3 p-0">
               {delayReasons.map((r) => (
-                <div>
-                  <dt class="font-bold">{r.title}</dt>
-                  <dd class="m-0 text-soft">
-                    {r.detail}
-                    <SourceRefs ids={r.sourceIds} />
-                  </dd>
-                </div>
+                <li class="reason">
+                  <span class="reason-tag">{r.title}</span>
+                  <p class="mt-2 mb-1 font-bold text-heading">{r.takeaway}</p>
+                  <p class="m-0 text-sm text-soft">{r.detail}</p>
+                  <SourceRefs ids={r.sourceIds} variant="chips" />
+                </li>
               ))}
-            </dl>
+            </ul>
           </aside>
           <aside class="callout-red" aria-labelledby="remaining-heading">
             <p class="kicker">Still ahead</p>
@@ -137,6 +136,24 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
   .is-unfunded .dot { border-color: var(--color-red); border-style: dotted; }
   .is-target .dot { border-color: var(--color-heading); border-width: 4px; }
   .event:target { background: var(--color-panel); border-radius: 0.375rem; }
+
+  .reason {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    background: var(--color-bg);
+  }
+  .reason-tag {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-navy);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
 
   .date { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-heading); }
   .phase { font-size: 0.75rem; color: var(--color-soft); text-transform: uppercase; letter-spacing: 0.05em; }

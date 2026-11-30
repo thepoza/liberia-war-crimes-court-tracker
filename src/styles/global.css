@@ -83,8 +83,10 @@
     text-underline-offset: 3px;
   }
   :focus-visible {
-    outline: 2px solid var(--color-gold);
-    outline-offset: 3px;
+    /* Two-tone ring: visible (3:1+) on white, panel and navy surfaces alike. */
+    outline: 3px solid var(--focus-ring, var(--color-heading));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-gold);
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -100,6 +102,7 @@
 .bg-navy-2,
 .bg-navy-deep {
   --refs-color: var(--color-on-navy-soft);
+  --focus-ring: #fff;
 }
 
 @layer components {

@@ -85,6 +85,8 @@ const tracker = defineCollection({
       .array(
         z.object({
           title: z.string().min(1),
+          /** One-line bold summary of `detail`; must not add claims beyond it. */
+          takeaway: z.string().min(1).max(60),
           detail: z.string().min(1),
           sourceIds,
         }),

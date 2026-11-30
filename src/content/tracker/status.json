@@ -168,6 +168,7 @@
   "delayReasons": [
     {
       "title": "Politics",
+      "takeaway": "Some people named by the TRC hold office",
       "detail": "Some people named in the TRC report went on to hold public office, including a senator who openly opposed a war crimes court.",
       "sourceIds": [
         15
@@ -175,6 +176,7 @@
     },
     {
       "title": "Money",
+      "takeaway": "No budget line for the court yet",
       "detail": "A hybrid court needs judges, prosecutors, investigators, witness protection and a building, and no budget line has yet been set.",
       "sourceIds": [
         2,
@@ -183,6 +185,7 @@
     },
     {
       "title": "Design",
+      "takeaway": "Competing drafts had to be merged",
       "detail": "Lawmakers had to merge competing drafts on jurisdiction, appeals and the international role.",
       "sourceIds": [
         1,
@@ -191,6 +194,7 @@
     },
     {
       "title": "Timing",
+      "takeaway": "The target vote slipped to 2027",
       "detail": "In August, the Senate Judiciary Committee was aiming for a final vote by December 2026. By late October, the office said that had slipped to 2027.",
       "sourceIds": [
         2,

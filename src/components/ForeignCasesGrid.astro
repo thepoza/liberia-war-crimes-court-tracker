@@ -11,6 +11,20 @@ import { FAIRNESS_NOTICE } from '../data/site';
 
 const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
+
+// Jurisdiction filter: one radio per country, CSS-only like the category pills.
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const countries = [...new Set(cases.map((c) => c.data.country))].sort();
+const countryRules = countries
+  .map((c) => `.cases:has(input[name="case-country"][value="${slug(c)}"]:checked) .card:not([data-country="${slug(c)}"])`)
+  .join(',\n');
+// Show a "no match" note for category + country pairs that have no cases.
+const emptyPairs = CASE_CATEGORIES.flatMap((cat) =>
+  countries
+    .filter((c) => !cases.some((x) => x.data.category === cat && x.data.country === c))
+    .map((c) => `.cases:has(input[value="${cat}"]:checked):has(input[name="case-country"][value="${slug(c)}"]:checked) .no-match`),
+);
+const filterCss = `${countryRules} { display: none; }\n${emptyPairs.length ? `${emptyPairs.join(',\n')} { display: block; }` : ''}`;
 ---
 
 <section class="cases" aria-labelledby="cases-heading">
@@ -33,8 +47,8 @@ const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
     </div>
   </aside>
 
-  <fieldset class="pills mb-5">
-    <legend>Show cases</legend>
+  <fieldset class="pills mb-3">
+    <legend>Type of case</legend>
     <label class="pill"><input type="radio" name="case-filter" value="all" checked />All ({cases.length})</label>
     {
       CASE_CATEGORIES.map((c) => (
@@ -46,10 +60,26 @@ const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
     }
   </fieldset>
 
+  <fieldset class="pills mb-5">
+    <legend>Country</legend>
+    <label class="pill"><input type="radio" name="case-country" value="all" checked />All countries</label>
+    {
+      countries.map((c) => (
+        <label class="pill">
+          <input type="radio" name="case-country" value={slug(c)} />
+          {c} ({cases.filter((x) => x.data.country === c).length})
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <p class="no-match callout mb-5" role="status">No cases match both filters. Choose another type or country.</p>
+  <Fragment set:html={`<style>${filterCss}</style>`} />
+
   <ul class="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
     {
       cases.map((c) => (
-        <li id={`case-${c.id}`} class="card" data-category={c.data.category}>
+        <li id={`case-${c.id}`} class="card" data-category={c.data.category} data-country={slug(c.data.country)}>
           <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span class="country">{c.data.country}</span>
             <span class="cat">{CASE_CATEGORY_LABELS[c.data.category]}</span>
@@ -88,6 +118,8 @@ const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
   .cases:has(input[value="immigration-perjury"]:checked) .card:not([data-category="immigration-perjury"]) {
     display: none;
   }
+
+  .no-match { display: none; }
 
   .fairness {
     display: flex;

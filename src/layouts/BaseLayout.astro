@@ -1,13 +1,16 @@
 ---
 import '../styles/global.css';
+import SourcePopovers from '../components/SourcePopovers.astro';
 import { BRIEFING_DATE, BRIEFING_DATE_ISO, COURT_STATUS_LABEL, FAIRNESS_NOTICE, OG_IMAGE, PUBLISHER, SITE_NAME, SITE_URL } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
+  /** Extra schema.org JSON-LD for this page (e.g. a Dataset). */
+  structuredData?: Record<string, unknown>;
 }
 
-const { title, description } = Astro.props;
+const { title, description, structuredData } = Astro.props;
 
 const navLinks = [
   { href: '/', label: 'Overview' },
@@ -69,6 +72,7 @@ const jsonLd =
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -172,5 +176,7 @@ const jsonLd =
         </nav>
       </div>
     </footer>
+
+    <SourcePopovers />
   </body>
 </html>

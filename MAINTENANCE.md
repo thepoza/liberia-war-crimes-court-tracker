@@ -23,3 +23,7 @@ Use this whenever new reporting arrives (for example as the bill moves into Janu
 ## Social preview image
 
 `public/og-image.png` shows the "Not yet law" status. If the court's status ever changes, edit `scripts/og-image.html` and regenerate the image (command in that file's header) in the same commit.
+
+## Delay reasons
+
+Each entry in `tracker.delayReasons` has a short bold `takeaway` (max 60 characters). It must only restate the sourced `detail`, never add a new claim.

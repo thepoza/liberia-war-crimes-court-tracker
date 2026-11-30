@@ -1,22 +1,35 @@
 ---
-/** Numbered citation links to the verified source register on /about (CLAUDE.md rule 6). */
+/**
+ * Numbered citation links to the verified source register on /about (CLAUDE.md rule 6).
+ * Each link works on its own (it jumps to /about/#source-N). Where the browser supports the
+ * Popover API, SourcePopovers.astro upgrades the click into an inline source preview.
+ * variant="chips" renders the same links as small pill chips instead of superscripts.
+ */
 import { getCollection } from 'astro:content';
 
 interface Props {
   ids: number[];
   class?: string;
+  variant?: 'super' | 'chips';
 }
 
-const { ids, class: className } = Astro.props;
+const { ids, class: className, variant = 'super' } = Astro.props;
 const register = new Map((await getCollection('sources')).map((s) => [s.data.id, s.data.citation]));
 const sorted = [...new Set(ids)].sort((a, b) => a - b);
 ---
 
-<span class:list={['refs', className]}>
+<span class:list={['refs', variant === 'chips' && 'is-chips', className]}>
   {
     sorted.map((id) => (
-      <a href={`/about/#source-${id}`} aria-label={`Source ${id}: ${register.get(id) ?? ''}`}>
-        [{id}]
+      <a
+        href={`/about/#source-${id}`}
+        data-src={id}
+        aria-label={`Source ${id}: ${register.get(id) ?? ''}`}
+        aria-haspopup="dialog"
+        aria-controls={`src-pop-${id}`}
+        aria-expanded="false"
+      >
+        {variant === 'chips' ? `Source ${id}` : `[${id}]`}
       </a>
     ))
   }
@@ -25,21 +38,43 @@ const sorted = [...new Set(ids)].sort((a, b) => a - b);
 <style>
   .refs {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 0.15rem;
     margin-left: 0.2rem;
     font-size: 0.75rem;
     font-weight: 500;
     vertical-align: super;
     line-height: 1;
-    white-space: nowrap;
   }
   .refs a {
     color: var(--refs-color, var(--color-soft));
     text-decoration: none;
     padding: 0.1rem;
+    white-space: nowrap;
   }
   .refs a:hover {
     color: var(--color-accent);
     text-decoration: underline;
+  }
+  .refs.is-chips {
+    vertical-align: baseline;
+    margin: 0.5rem 0 0;
+    gap: 0.35rem;
+    line-height: 1.2;
+  }
+  .refs.is-chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  .refs.is-chips a:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 </style>
