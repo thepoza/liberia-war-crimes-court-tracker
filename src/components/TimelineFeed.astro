@@ -1,0 +1,143 @@
+---
+/**
+ * Chronological feed from the civil wars to the November 2027 target.
+ * Phase filter pills are a CSS-only radio group (no JavaScript).
+ * Includes the four delay drivers and the steps still ahead, from tracker/status.json.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import SourceRefs from './SourceRefs.astro';
+import { PHASE_LABELS, TIMELINE_PHASES } from '../lib/status';
+
+interface Props {
+  /** Show the delay drivers and remaining steps beside the feed. */
+  showContext?: boolean;
+}
+
+const { showContext = true } = Astro.props;
+const events = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order);
+const status = await getEntry('tracker', 'status');
+if (!status) throw new Error('Missing src/content/tracker/status.json');
+const { delayReasons, remainingSteps } = status.data;
+
+const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<section class="feed" aria-labelledby="timeline-heading">
+  <p class="kicker">The long road</p>
+  <h2 id="timeline-heading" class="mb-2 text-3xl sm:text-4xl">From the TRC to the Senate floor</h2>
+  <p class="mb-5 max-w-prose text-soft">
+    Liberia has never tried anyone at home for crimes committed during its civil wars. The Truth and
+    Reconciliation Commission recommended a court in 2009. The real legislative push began in 2024.
+    <SourceRefs ids={[3, 11]} />
+  </p>
+
+  <fieldset class="pills mb-6">
+    <legend>Show events</legend>
+    <label class="pill"><input type="radio" name="phase-filter" value="all" checked />All</label>
+    {
+      TIMELINE_PHASES.map((ph) => (
+        <label class="pill">
+          <input type="radio" name="phase-filter" value={ph} />
+          {PHASE_LABELS[ph]}
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class:list={['grid gap-8', showContext && 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]']}>
+    <ol class="events">
+      {
+        events.map((e) => (
+          <li id={`event-${e.id}`} class:list={['event', `is-${e.data.status}`]} data-phase={e.data.phase}>
+            <span class="dot" aria-hidden="true" />
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <time datetime={e.data.isoDate} title={fmt.format(new Date(e.data.isoDate))} class="date">
+                {e.data.dateLabel}
+              </time>
+              <StatusBadge kind="pipeline" status={e.data.status} />
+              <span class="phase">{PHASE_LABELS[e.data.phase]}</span>
+            </div>
+            <h3 class="mt-1 mb-0.5 text-lg">{e.data.title}</h3>
+            <p class="m-0 text-soft">
+              {e.data.detail}
+              <SourceRefs ids={e.data.sourceIds} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      showContext && (
+        <div class="flex flex-col gap-4">
+          <aside class="callout" aria-labelledby="delay-heading">
+            <p class="kicker">Context</p>
+            <h3 id="delay-heading" class="mb-3 text-xl">Why it has taken so long</h3>
+            <dl class="m-0 grid gap-3">
+              {delayReasons.map((r) => (
+                <div>
+                  <dt class="font-bold">{r.title}</dt>
+                  <dd class="m-0 text-soft">
+                    {r.detail}
+                    <SourceRefs ids={r.sourceIds} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+          <aside class="callout-red" aria-labelledby="remaining-heading">
+            <p class="kicker">Still ahead</p>
+            <h3 id="remaining-heading" class="mb-3 text-xl">What still has to happen</h3>
+            <ol class="m-0 list-decimal space-y-1.5 pl-5">
+              {remainingSteps.map((s) => (
+                <li>
+                  {s.step}
+                  <SourceRefs ids={s.sourceIds} />
+                </li>
+              ))}
+            </ol>
+          </aside>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* CSS-only phase filter */
+  .feed:has(input[value="history"]:checked) .event:not([data-phase="history"]),
+  .feed:has(input[value="2024-2026"]:checked) .event:not([data-phase="2024-2026"]),
+  .feed:has(input[value="upcoming"]:checked) .event:not([data-phase="upcoming"]) {
+    display: none;
+  }
+
+  .events {
+    list-style: none;
+    margin: 0 0 0 0.5rem;
+    padding: 0;
+    border-left: 3px solid var(--color-line);
+  }
+  .event {
+    position: relative;
+    padding: 0 0 1.4rem 1.6rem;
+  }
+  .dot {
+    position: absolute;
+    left: calc(-0.5rem - 1.5px);
+    top: 0.3rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 3px solid var(--color-gold);
+  }
+  .is-current .dot { background: var(--color-red); border-color: var(--color-red); box-shadow: 0 0 0 4px #c8102e33; }
+  .is-pending .dot { border-color: var(--color-soft); border-style: dashed; }
+  .is-unfunded .dot { border-color: var(--color-red); border-style: dotted; }
+  .is-target .dot { border-color: var(--color-heading); border-width: 4px; }
+  .event:target { background: var(--color-panel); border-radius: 0.375rem; }
+
+  .date { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-heading); }
+  .phase { font-size: 0.75rem; color: var(--color-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+</style>

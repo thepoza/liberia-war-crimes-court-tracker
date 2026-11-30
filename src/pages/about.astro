@@ -1,0 +1,132 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SourceRefs from '../components/SourceRefs.astro';
+import { BRIEFING_DATE } from '../lib/site';
+
+const faq = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
+const sources = (await getCollection('sources')).sort((a, b) => a.data.id - b.data.id);
+---
+
+<BaseLayout
+  title="FAQ & Sources"
+  description="Common questions about Liberia's proposed war crimes court, how this tracker is compiled, and the numbered sources behind every claim."
+>
+  <PageHeader
+    kicker="FAQ & Sources"
+    title="Questions, method and sources"
+    lede="Straight answers to what people are asking at home and in the diaspora, how this tracker is put together, and every source it relies on."
+  />
+
+  <div class="wrap grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.4fr_1fr]">
+    <section aria-labelledby="faq-heading">
+      <p class="kicker">Common questions</p>
+      <h2 id="faq-heading" class="mb-4 text-3xl sm:text-4xl">What people are asking</h2>
+      <div class="faq">
+        {
+          faq.map((q, i) => (
+            <details id={`faq-${q.id}`} open={i === 0}>
+              <summary>{q.data.question}</summary>
+              <p>
+                {q.data.answer}
+                <SourceRefs ids={q.data.sourceIds} />
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="flex flex-col gap-4">
+      <aside class="callout" aria-labelledby="fairness-heading">
+        <h2 id="fairness-heading" class="mb-2 text-xl">A word on fairness</h2>
+        <p class="m-0">
+          Being named in the TRC report, in the press or on social media is not a conviction. Anyone charged is presumed
+          innocent until a court decides. This tracker names only people already convicted or acquitted by a court.
+        </p>
+      </aside>
+      <aside class="callout-red" aria-labelledby="legal-heading">
+        <h2 id="legal-heading" class="mb-2 text-xl">Not legal advice</h2>
+        <p class="m-0">
+          This tracker explains proposed legislation and public reporting. It is not a legal opinion and should not be
+          relied on as legal advice. For advice on a specific situation, consult a qualified lawyer.
+        </p>
+      </aside>
+      <section class="rounded-md border border-line p-5" aria-labelledby="method-heading">
+        <h2 id="method-heading" class="mb-2 text-xl">How this tracker is compiled</h2>
+        <ul class="m-0 list-disc space-y-1.5 pl-5 text-soft">
+          <li>Current to {BRIEFING_DATE}. We update it when the bill moves.</li>
+          <li>Every claim links to a numbered source below. Key facts are checked against more than one outlet.</li>
+          <li>
+            We keep four kinds of information apart: what the bill says, what advocates want, what the TRC recommended
+            and what courts have decided.
+          </li>
+          <li>The bill text is summarized from published accounts of the November 2026 harmonized bill. The final law can still change.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section id="sources" class="border-t border-line bg-panel" aria-labelledby="sources-heading">
+    <div class="wrap py-12 sm:py-16">
+      <p class="kicker">Sources</p>
+      <h2 id="sources-heading" class="mb-6 text-3xl sm:text-4xl">Numbered sources</h2>
+      <ol class="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
+        {
+          sources.map((s) => (
+            <li id={`source-${s.data.id}`} class="source flex gap-3 rounded-md border border-line bg-bg p-4">
+              <span class="font-display text-xl leading-none font-bold text-heading" aria-hidden="true">
+                {s.data.id}
+              </span>
+              <p class="m-0 text-sm">
+                <span class="sr-only">Source {s.data.id}: </span>
+                {s.data.citation}{' '}
+                <a href={s.data.url} rel="noopener" class="break-all text-accent underline">
+                  {new URL(s.data.url).hostname.replace(/^www\./, '')}
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faq details {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.9rem 0;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: "+";
+    flex: none;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .faq details[open] summary::after {
+    content: "–";
+  }
+  .faq details p {
+    margin: 0 0 1rem;
+  }
+  .faq details:target,
+  .source:target {
+    box-shadow: 0 0 0 3px var(--color-gold);
+  }
+</style>

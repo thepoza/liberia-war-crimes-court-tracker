@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ForeignCasesGrid from '../components/ForeignCasesGrid.astro';
+---
+
+<BaseLayout
+  title="Cases Abroad"
+  description="Trials tied to Liberia's civil wars held in Switzerland, France, Finland and the United States: convictions and acquittals on the public record."
+>
+  <PageHeader
+    kicker="Court outcomes · Abroad"
+    title="Trials abroad"
+    lede="With no court in Liberia yet, the only trials tied to the civil wars have been held in other countries. This page lists only people a court has already convicted or acquitted."
+  />
+  <div class="wrap py-12 sm:py-16">
+    <ForeignCasesGrid />
+  </div>
+</BaseLayout>

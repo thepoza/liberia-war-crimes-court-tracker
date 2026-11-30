@@ -1,0 +1,45 @@
+---
+/** Numbered citation links to the verified source register on /about (CLAUDE.md rule 6). */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  ids: number[];
+  class?: string;
+}
+
+const { ids, class: className } = Astro.props;
+const register = new Map((await getCollection('sources')).map((s) => [s.data.id, s.data.citation]));
+const sorted = [...new Set(ids)].sort((a, b) => a - b);
+---
+
+<span class:list={['refs', className]}>
+  {
+    sorted.map((id) => (
+      <a href={`/about#source-${id}`} aria-label={`Source ${id}: ${register.get(id) ?? ''}`}>
+        [{id}]
+      </a>
+    ))
+  }
+</span>
+
+<style>
+  .refs {
+    display: inline-flex;
+    gap: 0.15rem;
+    margin-left: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    vertical-align: super;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .refs a {
+    color: var(--refs-color, var(--color-soft));
+    text-decoration: none;
+    padding: 0.1rem;
+  }
+  .refs a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

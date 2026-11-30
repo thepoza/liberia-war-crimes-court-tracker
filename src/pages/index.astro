@@ -1,0 +1,126 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PipelineStepper from '../components/PipelineStepper.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import SourceRefs from '../components/SourceRefs.astro';
+import AlertSignup from '../components/AlertSignup.astro';
+
+const status = await getEntry('tracker', 'status');
+if (!status) throw new Error('Missing src/content/tracker/status.json');
+const t = status.data;
+
+const disputed = (await getCollection('provisions'))
+  .filter((p) => p.data.status === 'Disputed')
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={t.headline}
+  description="Where Liberia's proposed Special War Crimes Court stands: the bill, the timeline, the debate and what comes next. A Liberia Decoded civic tracker by Poza Digital."
+>
+  <section class="bg-navy text-white" aria-labelledby="status-heading">
+    <div class="wrap py-10 sm:py-14">
+      <div class="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <p class="mb-2 text-xs font-bold tracking-[0.08em] text-gold uppercase">War Crimes Court Tracker</p>
+          <h1 id="status-heading" class="mb-3 text-4xl text-white sm:text-5xl lg:text-6xl">{t.headline}</h1>
+          <p class="m-0 text-sm text-on-navy-soft">Tracker current to {t.asOfDate} · Liberia Decoded civic desk</p>
+        </div>
+        <div id="status" class="rounded border-l-4 border-red bg-navy-2 p-5" role="note" aria-label="Court status">
+          <p class="mb-1 flex items-center gap-2 font-display text-2xl font-bold">
+            <svg viewBox="0 0 16 16" class="h-5 w-5 flex-none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+              <path d="M3.8 12.2l8.4-8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+            {t.courtStatus}.
+          </p>
+          <p class="m-0 text-on-navy">
+            {t.subheadline}
+            <SourceRefs ids={t.sourceIds} />
+          </p>
+        </div>
+      </div>
+
+      <ul class="mt-10 grid list-none gap-4 p-0 sm:grid-cols-3" aria-label="Key figures">
+        {
+          t.kpis.map((k) => (
+            <li class="rounded border-t-4 border-gold bg-navy-2 p-5">
+              <p class="m-0 font-display text-4xl leading-none font-bold text-white">{k.value}</p>
+              <p class="mt-2 mb-2 font-medium text-white">{k.label}</p>
+              <p class="m-0 text-sm text-on-navy-soft">
+                {k.note}
+                <SourceRefs ids={k.sourceIds} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-12">
+        <PipelineStepper />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-12 sm:py-16" aria-labelledby="signals-heading">
+    <p class="kicker">What to watch</p>
+    <h2 id="signals-heading" class="mb-6 text-3xl sm:text-4xl">Three signals in the next twelve months</h2>
+    <ol class="grid list-none gap-4 p-0 md:grid-cols-3">
+      {
+        t.signals.map((s, i) => (
+          <li class="rounded-md border border-line bg-panel p-5">
+            <p class="mb-1 font-display text-3xl font-bold text-accent" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </p>
+            <h3 class="mb-2 text-xl">{s.title}</h3>
+            <p class="m-0 text-soft">
+              {s.detail}
+              <SourceRefs ids={s.sourceIds} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="border-t border-line bg-panel" aria-labelledby="disputed-heading">
+    <div class="wrap py-12 sm:py-16">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="kicker">Proposed legislation · Under debate</p>
+          <h2 id="disputed-heading" class="m-0 text-3xl sm:text-4xl">Where the bill is disputed</h2>
+        </div>
+        <a href="/bill" class="inline-flex min-h-11 items-center font-bold text-accent">See all 12 provisions →</a>
+      </div>
+      <ul class="grid list-none gap-4 p-0 sm:grid-cols-2">
+        {
+          disputed.map((p) => (
+            <li class="flex flex-col rounded-md border border-line bg-bg p-5">
+              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="m-0 text-xl">{p.data.topic}</h3>
+                <StatusBadge kind="provision" status={p.data.status} />
+              </div>
+              <p class="mb-1 text-xs font-bold tracking-[0.04em] text-soft uppercase">In the bill</p>
+              <p class="mb-3">
+                {p.data.inBill}
+                <SourceRefs ids={p.data.sourceIds} />
+              </p>
+              {p.data.debateNote && (
+                <>
+                  <p class="mb-1 text-xs font-bold tracking-[0.04em] text-soft uppercase">Advocacy position</p>
+                  <p class="mb-3 text-sm text-soft">{p.data.debateNote}</p>
+                </>
+              )}
+              <a href={`/bill#provision-${p.id}`} class="mt-auto inline-flex min-h-11 items-center font-bold text-accent">
+                Read the {p.data.topic.toLowerCase()} provision<span class="sr-only"> in full</span> →
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <AlertSignup />
+</BaseLayout>

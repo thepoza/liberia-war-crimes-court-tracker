@@ -1,0 +1,181 @@
+---
+/**
+ * The 12 provisions of the Senate's harmonized bill.
+ * - Filter pills (All / Set / Disputed / Open) are a CSS-only radio group: no JavaScript.
+ * - One semantic table that becomes stacked cards below 768px (no horizontal overflow at 375px).
+ * - Bill text ("Proposed legislation") and rights groups' positions ("Advocacy position")
+ *   are labelled separately (CLAUDE.md rule 1).
+ * - Each row has a deep-link anchor: #provision-<file-name>.
+ */
+import { getCollection } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import SourceRefs from './SourceRefs.astro';
+import { PROVISION_STATUSES, PROVISION_STATUS_HELP } from '../lib/status';
+
+const provisions = (await getCollection('provisions')).sort((a, b) => a.data.order - b.data.order);
+const counts = Object.fromEntries(
+  PROVISION_STATUSES.map((s) => [s, provisions.filter((p) => p.data.status === s).length]),
+);
+---
+
+<section class="matrix" aria-labelledby="provisions-heading">
+  <p class="kicker">Proposed legislation</p>
+  <h2 id="provisions-heading" class="mb-2 text-3xl sm:text-4xl">What the Senate bill says</h2>
+  <p class="mb-5 max-w-prose text-soft">
+    "An Act to Establish a Special War Crimes Court for Liberia" is the Senate's harmonized bill. This summary
+    is based on published accounts of the November 2026 text. The final law can still change.
+    <SourceRefs ids={[1, 5]} />
+  </p>
+
+  <fieldset class="pills mb-5">
+    <legend>Show provisions</legend>
+    <label class="pill"><input type="radio" name="provision-filter" value="all" checked />All ({provisions.length})</label>
+    {
+      PROVISION_STATUSES.map((s) => (
+        <label class="pill">
+          <input type="radio" name="provision-filter" value={s} />
+          {s} ({counts[s]})
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <table class="ptable">
+    <caption class="sr-only">Provisions of the Senate's harmonized war crimes court bill, with status and sources</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic</th>
+        <th scope="col">In the bill</th>
+        <th scope="col">Debate</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        provisions.map((p) => (
+          <tr id={`provision-${p.id}`} data-status={p.data.status}>
+            <th scope="row" class="topic">
+              <a href={`#provision-${p.id}`} class="anchor">
+                {p.data.topic}
+              </a>
+            </th>
+            <td data-label="In the bill (proposed legislation)">
+              {p.data.inBill}
+              <SourceRefs ids={p.data.sourceIds} />
+            </td>
+            <td data-label="Advocacy position" class="debate">
+              {p.data.debateNote ?? <span class="text-soft">No public objection reported.</span>}
+            </td>
+            <td data-label="Status" class="status">
+              <StatusBadge kind="provision" status={p.data.status} />
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <dl class="mt-4 grid gap-x-6 gap-y-1 text-sm text-soft sm:grid-cols-3">
+    {
+      PROVISION_STATUSES.map((s) => (
+        <div class="flex flex-wrap items-center gap-2">
+          <dt>
+            <StatusBadge kind="provision" status={s} />
+          </dt>
+          <dd class="m-0">{PROVISION_STATUS_HELP[s]}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="mt-8 grid gap-4 md:grid-cols-2">
+    <aside class="callout-red" aria-labelledby="appeals-why">
+      <p class="kicker">Explainer</p>
+      <h3 id="appeals-why" class="mb-2 text-xl">Why the appeals question matters</h3>
+      <p class="mb-2">
+        Hybrid courts, such as the Special Court for Sierra Leone, usually have their own appeals chamber. The bill
+        sends appeals to Liberia's Supreme Court instead, which puts the last word with judges inside the domestic
+        system. Rights groups say that could affect the court's independence and impartiality.<SourceRefs ids={[1]} />
+      </p>
+      <p class="m-0">
+        An earlier Senate draft from October 2025 had no appeals chamber at all.<SourceRefs ids={[3]} />
+        <a href="#provision-appeals" class="ml-1 font-bold">See the appeals provision</a>
+      </p>
+    </aside>
+    <aside class="callout" aria-labelledby="second-court">
+      <p class="kicker">Separate bill</p>
+      <h3 id="second-court" class="mb-2 text-xl">A second court, on a separate track</h3>
+      <p class="m-0">
+        Economic crimes and corruption are handled by a separate bill for a Special Economic and Corruption Crimes
+        Court. Both bills went to the Legislature together in May 2026 and were heard together on November 25,
+        2026. Neither court exists yet.<SourceRefs ids={[4, 5]} />
+      </p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  /* CSS-only filtering (no JavaScript). Older browsers without :has() simply show every row. */
+  .matrix:has(input[value="Set"]:checked) tbody tr:not([data-status="Set"]),
+  .matrix:has(input[value="Disputed"]:checked) tbody tr:not([data-status="Disputed"]),
+  .matrix:has(input[value="Open"]:checked) tbody tr:not([data-status="Open"]) {
+    display: none;
+  }
+
+  .ptable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .ptable th,
+  .ptable td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .ptable thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+    border-bottom-width: 2px;
+  }
+  .topic { font-weight: 700; white-space: nowrap; }
+  .anchor { color: var(--color-heading); text-decoration: none; }
+  .anchor:hover { text-decoration: underline; }
+  .debate { color: var(--color-soft); font-size: 0.9rem; }
+  .status { white-space: nowrap; }
+  tbody tr:target { background: var(--color-panel); box-shadow: inset 4px 0 0 var(--color-gold); }
+
+  /* Mobile: each row becomes a labelled card */
+  @media (max-width: 767px) {
+    .ptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ptable, .ptable tbody { display: block; }
+    .ptable tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.4rem 0.75rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--color-line);
+      border-radius: 0.5rem;
+      background: var(--color-bg);
+    }
+    .ptable th,
+    .ptable td { display: block; padding: 0; border: 0; white-space: normal; }
+    .ptable .topic { grid-column: 1; grid-row: 1; font-size: 1.05rem; }
+    .ptable .status { grid-column: 2; grid-row: 1; justify-self: end; }
+    .ptable td:not(.status) { grid-column: 1 / -1; }
+    .ptable td[data-label]:not(.status)::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-soft);
+      margin-bottom: 0.15rem;
+    }
+  }
+</style>

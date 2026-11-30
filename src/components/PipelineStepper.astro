@@ -1,0 +1,161 @@
+---
+/**
+ * The 10-step road from bill to working court.
+ * Each step shows its number, an icon, a distinct border style and a text label,
+ * so status never depends on colour (CLAUDE.md rule 5).
+ * Vertical list on phones, 5-column grid on tablets, one 10-step row on desktop.
+ */
+import { getEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import SourceRefs from './SourceRefs.astro';
+import { STATUS_LABELS } from '../lib/status';
+
+interface Props {
+  /** Render on the navy hero band (light text) or on a white page. */
+  tone?: 'navy' | 'light';
+  heading?: string;
+}
+
+const { tone = 'navy', heading = 'Road to a working court' } = Astro.props;
+const status = await getEntry('tracker', 'status');
+if (!status) throw new Error('Missing src/content/tracker/status.json');
+const steps = [...status.data.pipeline].sort((a, b) => a.order - b.order);
+const doneCount = steps.filter((s) => s.status === 'done' || s.status === 'current').length;
+---
+
+<section class:list={['stepper', tone === 'navy' ? 'on-navy' : 'on-light']} aria-labelledby="pipeline-heading">
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="pipeline-heading" class="stepper-title">{heading}</h2>
+    <p class="stepper-progress m-0 text-sm">
+      {doneCount} of {steps.length} steps reached. The court is not yet law.
+    </p>
+  </div>
+
+  <ol class="steps" style={`--reached:${doneCount}`}>
+    {
+      steps.map((s) => (
+        <li class:list={['step', `is-${s.status}`]}>
+          <span class="marker" aria-hidden="true">
+            {s.status === 'done' ? '✓' : s.order}
+          </span>
+          <div class="body">
+            <p class="label">
+              <span class="sr-only">Step {s.order}: </span>
+              {s.label}
+              <SourceRefs ids={s.sourceIds} />
+            </p>
+            <p class="when">{s.dateLabel}</p>
+            <StatusBadge kind="pipeline" status={s.status} />
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <ul class="legend" aria-label="Status key">
+    {
+      (Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]).map((k) => (
+        <li>
+          <StatusBadge kind="pipeline" status={k} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .stepper-title {
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  }
+  .on-navy .stepper-title { color: #fff; }
+  .on-navy .stepper-progress { color: var(--color-on-navy); }
+  .on-light .stepper-progress { color: var(--color-soft); }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.85rem;
+    position: relative;
+    padding-bottom: 1.1rem;
+  }
+  /* Vertical connector on phones */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(1.375rem - 1.5px);
+    top: 2.75rem;
+    bottom: 0;
+    width: 3px;
+    background: var(--line-c);
+  }
+  .step.is-done:not(:last-child)::before { background: var(--color-gold); }
+
+  .marker {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    position: relative;
+    z-index: 1;
+    border: 3px solid var(--line-c);
+    background: var(--marker-bg);
+    color: var(--muted-c);
+  }
+  .is-done .marker { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-navy); }
+  .is-current .marker { background: var(--color-red); border: 3px double #fff; color: #fff; box-shadow: 0 0 0 4px #c8102e55; }
+  .is-pending .marker { border-style: dashed; }
+  .is-unfunded .marker { border-style: dotted; border-color: var(--color-red); }
+  .is-target .marker { border-width: 3px; border-color: var(--target-c); color: var(--target-c); }
+
+  .body { padding-top: 0.2rem; }
+  .label { margin: 0; font-weight: 700; line-height: 1.3; }
+  .when { margin: 0.1rem 0 0.35rem; font-size: 0.875rem; color: var(--muted-c); }
+
+  .on-navy { --line-c: #ffffff40; --marker-bg: var(--color-navy); --muted-c: var(--color-on-navy-soft); --target-c: #fff; color: #fff; }
+  .on-light { --line-c: var(--color-line); --marker-bg: var(--color-bg); --muted-c: var(--color-soft); --target-c: var(--color-heading); }
+
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 1.5rem; column-gap: 0.75rem; }
+    .step { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 0.5rem; padding-bottom: 0; }
+    .step::before { display: none; }
+    .marker { margin: 0 auto; }
+    .body { padding-top: 0; }
+  }
+
+  @media (min-width: 1100px) {
+    .steps { grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: 0.4rem; }
+    /* Horizontal connector across all ten steps, gold up to the latest step */
+    .steps::before,
+    .steps::after {
+      content: "";
+      position: absolute;
+      top: calc(1.375rem - 1.5px);
+      left: 5%;
+      height: 3px;
+    }
+    .steps::before { right: 5%; background: var(--line-c); }
+    .steps::after { width: calc((var(--reached) - 1) * 10%); background: var(--color-gold); }
+    .label { font-size: 0.875rem; }
+    .when { font-size: 0.8125rem; }
+  }
+</style>

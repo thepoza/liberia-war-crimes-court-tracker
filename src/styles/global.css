@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/*
+ * Liberia Decoded brand tokens (shared with the briefing PDF).
+ * Surface and text tokens switch for dark mode; navy, red and gold stay fixed.
+ */
+@theme {
+  --color-navy: #0e1f3d;
+  --color-navy-2: #162b52;
+  --color-navy-deep: #081429;
+  --color-red: #c8102e;
+  --color-gold: #d4a72c;
+  --color-on-navy: #c9d3e6;
+  --color-on-navy-soft: #9fb0cc;
+
+  --color-bg: #ffffff;
+  --color-ink: #121826;
+  --color-soft: #4f5868;
+  --color-line: #d9dee8;
+  --color-panel: #f5f7fa;
+  --color-heading: #0e1f3d;
+  --color-accent: #b00e28;
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Status badge colours: AA contrast, always paired with an icon, a border style and a text label. */
+:root {
+  --badge-done-bg: #f6edd5;
+  --badge-done-fg: #6b4f00;
+  --badge-current-bg: #fbe3e7;
+  --badge-current-fg: #9d0c24;
+  --badge-pending-bg: #eceff4;
+  --badge-pending-fg: #3d4656;
+  --badge-unfunded-bg: #fbe3e7;
+  --badge-unfunded-fg: #9d0c24;
+  --badge-target-bg: #e3e9f5;
+  --badge-target-fg: #0e1f3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0a1222;
+    --color-ink: #e8ecf3;
+    --color-soft: #a7b2c4;
+    --color-line: #2a3a57;
+    --color-panel: #111c31;
+    --color-heading: #f2f4f8;
+    --color-accent: #ff8a9b;
+
+    --badge-done-bg: #3a2f10;
+    --badge-done-fg: #f0cf6e;
+    --badge-current-bg: #3d1119;
+    --badge-current-fg: #ffb3bf;
+    --badge-pending-bg: #1c2840;
+    --badge-pending-fg: #c9d3e6;
+    --badge-unfunded-bg: #3d1119;
+    --badge-unfunded-fg: #ffb3bf;
+    --badge-target-bg: #1c2b4d;
+    --badge-target-fg: #dfe7f7;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 7rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    @apply font-display text-heading;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Citation links on navy surfaces need a lighter colour for AA contrast. */
+.bg-navy,
+.bg-navy-2,
+.bg-navy-deep {
+  --refs-color: var(--color-on-navy-soft);
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8;
+  }
+  .kicker {
+    @apply mb-1 text-xs font-bold tracking-[0.08em] text-accent uppercase;
+  }
+  .callout {
+    @apply rounded-md border border-line border-l-4 border-l-gold bg-panel p-4 sm:p-5;
+  }
+  .callout-red {
+    @apply rounded-md border border-line border-l-4 border-l-red bg-panel p-4 sm:p-5;
+  }
+
+  /* CSS-only filter pills: a radio group styled as buttons. Works without JavaScript. */
+  .pills {
+    @apply m-0 flex flex-wrap gap-2 border-0 p-0;
+  }
+  .pills legend {
+    @apply mb-2 w-full text-sm font-bold text-soft;
+  }
+  .pill {
+    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg px-4 text-sm font-medium text-ink;
+  }
+  .pill input {
+    @apply absolute inset-0 m-0 cursor-pointer opacity-0;
+  }
+  .pill:has(input:checked) {
+    @apply border-navy bg-navy text-white;
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill:has(input:checked) {
+      @apply border-gold bg-gold text-navy;
+    }
+  }
+  .pill:has(input:checked)::before {
+    content: "✓";
+    font-weight: 700;
+  }
+  .pill:has(input:focus-visible) {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}

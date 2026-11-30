@@ -1,0 +1,13 @@
+{
+  "order": 3,
+  "dateLabel": "2009",
+  "isoDate": "2009-01-01",
+  "phase": "history",
+  "title": "TRC recommends a court",
+  "detail": "The Truth and Reconciliation Commission's final report recommends a war crimes court.",
+  "status": "done",
+  "sourceIds": [
+    3,
+    11
+  ]
+}

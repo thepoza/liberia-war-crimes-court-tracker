@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TimelineFeed from '../components/TimelineFeed.astro';
+---
+
+<BaseLayout
+  title="Timeline"
+  description="The long road to a war crimes court in Liberia, from the 1989–2003 civil wars and the 2009 TRC report to the November 2027 target."
+>
+  <PageHeader
+    kicker="Timeline · 1989 to 2027"
+    title="The long road to a courtroom"
+    lede="From the civil wars and the Truth and Reconciliation Commission to the Senate hearing and the November 2027 target. The court is not yet law."
+  />
+  <div class="wrap py-12 sm:py-16">
+    <TimelineFeed />
+  </div>
+</BaseLayout>

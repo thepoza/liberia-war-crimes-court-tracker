@@ -1,0 +1,96 @@
+---
+/**
+ * Accessible status badge: icon + border style + text label.
+ * Colour only reinforces the label; it never carries meaning alone (CLAUDE.md rule 5).
+ */
+import { PROVISION_STATUS_HELP, STATUS_LABELS, type PipelineStatus, type ProvisionStatus } from '../lib/status';
+
+type Props =
+  | { kind: 'pipeline'; status: PipelineStatus; size?: 'sm' | 'md' }
+  | { kind: 'provision'; status: ProvisionStatus; size?: 'sm' | 'md' };
+
+const { kind, status, size = 'sm' } = Astro.props;
+
+const label = kind === 'pipeline' ? STATUS_LABELS[status as PipelineStatus] : status;
+const help = kind === 'provision' ? PROVISION_STATUS_HELP[status as ProvisionStatus] : undefined;
+
+// Map every status to a visual variant. Provision statuses reuse pipeline variants.
+const variant =
+  kind === 'pipeline'
+    ? (status as PipelineStatus)
+    : ({ Set: 'done', Disputed: 'current', Open: 'pending' } as const)[status as ProvisionStatus];
+
+// Icon glyph per variant (decorative; the text label is what is read out).
+const icons = {
+  done: 'check',
+  current: 'dot',
+  pending: 'clock',
+  unfunded: 'slash',
+  target: 'flag',
+} as const;
+const icon = kind === 'provision' && status === 'Disputed' ? 'alert' : kind === 'provision' && status === 'Open' ? 'question' : icons[variant];
+---
+
+<span class:list={['badge', `badge-${variant}`, size === 'md' && 'badge-md']} title={help}>
+  <svg class="badge-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    {icon === 'check' && <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />}
+    {icon === 'dot' && <circle cx="8" cy="8" r="4.5" fill="currentColor" />}
+    {icon === 'clock' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 4.8V8l2.2 1.6" />
+      </g>
+    )}
+    {icon === 'slash' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M3.8 12.2l8.4-8.4" />
+      </g>
+    )}
+    {icon === 'flag' && <path d="M4 14V2.5M4 3h7.5l-1.8 2.8L11.5 8.5H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />}
+    {icon === 'alert' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2.2l6.2 11H1.8z" />
+        <path d="M8 6.5v3" />
+        <circle cx="8" cy="11.4" r=".4" fill="currentColor" />
+      </g>
+    )}
+    {icon === 'question' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M5.8 6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.4" />
+        <circle cx="8" cy="12.6" r=".5" fill="currentColor" />
+      </g>
+    )}
+  </svg>
+  <span>{label}</span>
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.55rem 0.1rem 0.4rem;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-md {
+    font-size: 0.875rem;
+    padding: 0.2rem 0.7rem 0.2rem 0.5rem;
+  }
+  .badge-icon {
+    width: 0.95em;
+    height: 0.95em;
+    flex: none;
+  }
+  /* Border style differs per status, so badges stay distinct in greyscale too. */
+  .badge-done { background: var(--badge-done-bg); color: var(--badge-done-fg); border-style: solid; }
+  .badge-current { background: var(--badge-current-bg); color: var(--badge-current-fg); border-style: double; border-width: 3px; }
+  .badge-pending { background: var(--badge-pending-bg); color: var(--badge-pending-fg); border-style: dashed; }
+  .badge-unfunded { background: var(--badge-unfunded-bg); color: var(--badge-unfunded-fg); border-style: dotted; border-width: 2px; }
+  .badge-target { background: var(--badge-target-bg); color: var(--badge-target-fg); border-style: solid; border-width: 2px; }
+</style>

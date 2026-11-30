@@ -1,0 +1,142 @@
+---
+/**
+ * Court outcomes abroad: convictions and acquittals only (CLAUDE.md rule 3).
+ * Category filter pills are a CSS-only radio group (no JavaScript).
+ * The presumption-of-innocence notice is always rendered with the cases.
+ */
+import { getCollection } from 'astro:content';
+import SourceRefs from './SourceRefs.astro';
+import { CASE_CATEGORIES, CASE_CATEGORY_LABELS } from '../lib/status';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
+---
+
+<section class="cases" aria-labelledby="cases-heading">
+  <p class="kicker">Court outcomes</p>
+  <h2 id="cases-heading" class="mb-2 text-3xl sm:text-4xl">Meanwhile, courts abroad have acted</h2>
+  <p class="mb-5 max-w-prose text-soft">
+    With no court at home, the only trials tied to Liberia's wars have taken place in other countries, often after
+    investigators gathered evidence and testimony inside Liberia. These are the main outcomes on the public record.
+    <SourceRefs ids={[9, 10, 11, 12]} />
+  </p>
+
+  <aside class="fairness mb-6" aria-labelledby="fairness-heading">
+    <svg viewBox="0 0 24 24" class="h-7 w-7 flex-none" aria-hidden="true">
+      <path d="M12 3v18M5 21h14M12 5l-7 3 7-3 7 3M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+    </svg>
+    <div>
+      <h3 id="fairness-heading" class="mb-1 text-lg">Presumption of innocence and TRC fairness</h3>
+      <p class="mb-1">
+        Being named in the TRC report, in the press or on social media is <strong>not a conviction</strong>. The TRC made
+        recommendations; it was not a court. Anyone charged is presumed innocent until a court decides, with full
+        due-process and fair-trial protections.
+      </p>
+      <p class="m-0">This tracker lists only people already <strong>convicted or acquitted by a court</strong>.</p>
+    </div>
+  </aside>
+
+  <fieldset class="pills mb-5">
+    <legend>Show cases</legend>
+    <label class="pill"><input type="radio" name="case-filter" value="all" checked />All ({cases.length})</label>
+    {
+      CASE_CATEGORIES.map((c) => (
+        <label class="pill">
+          <input type="radio" name="case-filter" value={c} />
+          {CASE_CATEGORY_LABELS[c]} ({cases.filter((x) => x.data.category === c).length})
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <ul class="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      cases.map((c) => (
+        <li id={`case-${c.id}`} class="card" data-category={c.data.category}>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="country">{c.data.country}</span>
+            <span class="cat">{CASE_CATEGORY_LABELS[c.data.category]}</span>
+          </div>
+          <h3 class="mb-1 text-xl">{c.data.defendant}</h3>
+          <p class="mb-3 text-sm text-soft">
+            <span class="font-bold text-ink">Charge:</span> {c.data.chargeSummary}
+          </p>
+          <p class:list={['outcome', isAcquittal(c.data.outcome) ? 'is-acquittal' : 'is-conviction']}>
+            <span class="outcome-label">{isAcquittal(c.data.outcome) ? 'Court outcome: acquitted' : 'Court outcome'}</span>
+            {c.data.outcome}
+            <SourceRefs ids={c.data.sourceIds} />
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <aside class="callout mt-6" aria-labelledby="jurisdiction-heading">
+    <p class="kicker">Jurisdiction</p>
+    <h3 id="jurisdiction-heading" class="mb-2 text-xl">What these cases show, and what they can't do</h3>
+    <p class="mb-2">
+      Foreign courts can only reach people who live in, or travel to, their countries. Several of the US cases were
+      for lying on immigration forms, not for the war crimes themselves. A domestic court could hear cases that no
+      foreign court can reach.<SourceRefs ids={[11, 12]} />
+    </p>
+    <p class="m-0">
+      A court at home would not stop cases abroad. Investigators in these cases took testimony from survivors and
+      witnesses inside Liberia, which shows evidence can still be gathered decades later.<SourceRefs ids={[9, 11]} />
+    </p>
+  </aside>
+</section>
+
+<style>
+  .cases:has(input[value="war-crimes-atrocity"]:checked) .card:not([data-category="war-crimes-atrocity"]),
+  .cases:has(input[value="immigration-perjury"]:checked) .card:not([data-category="immigration-perjury"]) {
+    display: none;
+  }
+
+  .fairness {
+    display: flex;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 2px solid var(--color-gold);
+    border-radius: 0.5rem;
+    background: var(--color-panel);
+    color: var(--color-ink);
+  }
+  .fairness svg { color: var(--color-gold); }
+
+  .card {
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--color-navy);
+    border-radius: 0.5rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .card:target { box-shadow: 0 0 0 3px var(--color-gold); }
+  .country { font-weight: 700; font-size: 0.875rem; }
+  .cat {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-soft);
+  }
+  .outcome {
+    margin: auto 0 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-panel);
+    border-left: 4px solid var(--color-gold);
+    font-weight: 500;
+  }
+  .outcome.is-acquittal { border-left-style: dashed; border-left-color: var(--color-soft); }
+  .outcome-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+</style>
