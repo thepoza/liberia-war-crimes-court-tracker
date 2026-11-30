@@ -25,7 +25,7 @@ Node 22.23.4 or newer is required (pinned in `.nvmrc`).
    - Production branch: `main`
 3. Environment variables (Production and Preview):
    - `NODE_VERSION` = `22.23.5`
-   - `PUBLIC_SIGNUP_ENDPOINT` (optional) overrides the Formspree endpoint set in `src/lib/site.ts`.
+   - `PUBLIC_SIGNUP_ENDPOINT` (optional) overrides the Formspree endpoint set in `src/data/site.ts`.
 4. Save and deploy. Every push to `main` redeploys; other branches get preview URLs.
 
 After the first deploy, submit the sign-up form once and confirm the submission in Formspree.

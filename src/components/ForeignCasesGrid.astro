@@ -7,6 +7,7 @@
 import { getCollection } from 'astro:content';
 import SourceRefs from './SourceRefs.astro';
 import { CASE_CATEGORIES, CASE_CATEGORY_LABELS } from '../lib/status';
+import { FAIRNESS_NOTICE } from '../data/site';
 
 const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
 const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
@@ -26,13 +27,9 @@ const isAcquittal = (outcome: string) => /acquit/i.test(outcome);
       <path d="M12 3v18M5 21h14M12 5l-7 3 7-3 7 3M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
     </svg>
     <div>
-      <h3 id="fairness-heading" class="mb-1 text-lg">Presumption of innocence and TRC fairness</h3>
-      <p class="mb-1">
-        Being named in the TRC report, in the press or on social media is <strong>not a conviction</strong>. The TRC made
-        recommendations; it was not a court. Anyone charged is presumed innocent until a court decides, with full
-        due-process and fair-trial protections.
-      </p>
-      <p class="m-0">This tracker lists only people already <strong>convicted or acquitted by a court</strong>.</p>
+      <h3 id="fairness-heading" class="mb-1 text-lg">{FAIRNESS_NOTICE.title}</h3>
+      <p class="mb-1">{FAIRNESS_NOTICE.body}</p>
+      <p class="m-0 font-bold">{FAIRNESS_NOTICE.scope}</p>
     </div>
   </aside>
 

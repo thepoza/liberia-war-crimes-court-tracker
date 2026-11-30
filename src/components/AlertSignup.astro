@@ -4,9 +4,9 @@
  * - Plain HTML POST to Formspree: works without JavaScript (Formspree shows its own thank-you page).
  * - A small script (no library) adds inline validation and submits with fetch, so readers stay on the page.
  *   If the network request fails, it falls back to a normal form post.
- * - Endpoint: the `action` prop, else PUBLIC_SIGNUP_ENDPOINT, else SIGNUP_ENDPOINT in src/lib/site.ts.
+ * - Endpoint: the `action` prop, else PUBLIC_SIGNUP_ENDPOINT, else SIGNUP_ENDPOINT in src/data/site.ts.
  */
-import { SIGNUP_ENDPOINT } from '../lib/site';
+import { SIGNUP_ENDPOINT } from '../data/site';
 interface Props {
   action?: string;
   id?: string;

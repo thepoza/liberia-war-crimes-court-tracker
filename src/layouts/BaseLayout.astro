@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { BRIEFING_DATE } from '../lib/site';
+import { BRIEFING_DATE, COURT_STATUS_LABEL, FAIRNESS_NOTICE, PUBLISHER, SITE_NAME } from '../data/site';
 
 interface Props {
   title: string;
@@ -73,7 +73,7 @@ const pageTitle = path === '/' ? title : `${title} · War Crimes Court Tracker`;
               <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
               <path d="M3.8 12.2l8.4-8.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
             </svg>
-            Not yet law
+            {COURT_STATUS_LABEL}
           </a>
           <span class="inline-flex items-center rounded-full border border-dashed border-on-navy-soft px-2.5 py-0.5 text-on-navy">
             Current to {BRIEFING_DATE}
@@ -107,17 +107,15 @@ const pageTitle = path === '/' ? title : `${title} · War Crimes Court Tracker`;
     <footer class="bg-navy-deep text-sm text-on-navy-soft">
       <div class="wrap grid gap-6 py-10 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <p class="mb-2 font-bold text-white">Liberia Decoded by Poza Digital</p>
+          <p class="mb-2 font-bold text-white">{SITE_NAME} by {PUBLISHER}</p>
           <p class="mb-3 max-w-prose">Civic explainers for Liberians at home and abroad.</p>
           <p class="mb-1">
             <strong class="text-white">Not legal advice.</strong> This tracker is compiled from public reporting and
             explains proposed legislation. It is not a legal opinion.
           </p>
-          <p class="mb-3">Last updated: {BRIEFING_DATE}</p>
+          <p class="mb-3">Current to {BRIEFING_DATE} · Last updated: {BRIEFING_DATE}</p>
           <p class="m-0 max-w-prose">
-            <strong class="text-white">Presumption of innocence.</strong> Being named in the TRC report, in the media or on
-            social media is not a conviction. Anyone charged is presumed innocent until a court decides, with full
-            due-process protections. This tracker lists only people already convicted or acquitted by a court.
+            <strong class="text-white">{FAIRNESS_NOTICE.title}.</strong> {FAIRNESS_NOTICE.body} {FAIRNESS_NOTICE.scope}
           </p>
         </div>
         <nav aria-label="Footer">

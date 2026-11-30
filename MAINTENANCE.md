@@ -14,7 +14,7 @@ Use this whenever new reporting arrives (for example as the bill moves into Janu
 - [ ] Add a new source file (`src/content/sources/NN.json`) before citing it. Note that the schema currently caps source IDs at 12 (`SOURCE_ID_MAX` in `src/content.config.ts`); raise it when adding sources.
 - [ ] Update the briefing date in **three** places so every page agrees:
   - `src/content/tracker/status.json` → `lastUpdated` (YYYY-MM-DD) and `asOfDate` (e.g. "January 15, 2027")
-  - `src/lib/site.ts` → `BRIEFING_DATE` and `BRIEFING_DATE_ISO`
+  - `src/data/site.ts` → `BRIEFING_DATE` and `BRIEFING_DATE_ISO`
 - [ ] Only one pipeline step may be `current`. `courtStatus` stays `"Not yet law"` until the law is passed, signed and funded; changing that requires changing the schema and `CLAUDE.md` deliberately.
 - [ ] Cases: add only people a court has convicted or acquitted.
 - [ ] Run `npm run build` and fix every error before pushing. Cloudflare Pages deploys automatically from `main`.
