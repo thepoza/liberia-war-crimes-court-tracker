@@ -15,7 +15,7 @@ const sorted = [...new Set(ids)].sort((a, b) => a - b);
 <span class:list={['refs', className]}>
   {
     sorted.map((id) => (
-      <a href={`/about#source-${id}`} aria-label={`Source ${id}: ${register.get(id) ?? ''}`}>
+      <a href={`/about/#source-${id}`} aria-label={`Source ${id}: ${register.get(id) ?? ''}`}>
         [{id}]
       </a>
     ))

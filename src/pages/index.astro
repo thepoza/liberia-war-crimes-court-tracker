@@ -91,7 +91,7 @@ const disputed = (await getCollection('provisions'))
           <p class="kicker">Proposed legislation · Under debate</p>
           <h2 id="disputed-heading" class="m-0 text-3xl sm:text-4xl">Where the bill is disputed</h2>
         </div>
-        <a href="/bill" class="inline-flex min-h-11 items-center font-bold text-accent">See all 12 provisions →</a>
+        <a href="/bill/" class="inline-flex min-h-11 items-center font-bold text-accent">See all 12 provisions →</a>
       </div>
       <ul class="grid list-none gap-4 p-0 sm:grid-cols-2">
         {
@@ -112,7 +112,7 @@ const disputed = (await getCollection('provisions'))
                   <p class="mb-3 text-sm text-soft">{p.data.debateNote}</p>
                 </>
               )}
-              <a href={`/bill#provision-${p.id}`} class="mt-auto inline-flex min-h-11 items-center font-bold text-accent">
+              <a href={`/bill/#provision-${p.id}`} class="mt-auto inline-flex min-h-11 items-center font-bold text-accent">
                 Read the {p.data.topic.toLowerCase()} provision<span class="sr-only"> in full</span> →
               </a>
             </li>

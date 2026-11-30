@@ -11,14 +11,17 @@ const { title, description } = Astro.props;
 
 const navLinks = [
   { href: '/', label: 'Overview' },
-  { href: '/bill', label: 'The Bill' },
-  { href: '/timeline', label: 'Timeline' },
-  { href: '/cases', label: 'Cases Abroad' },
-  { href: '/about', label: 'FAQ & Sources' },
+  { href: '/bill/', label: 'The Bill' },
+  { href: '/timeline/', label: 'Timeline' },
+  { href: '/cases/', label: 'Cases Abroad' },
+  { href: '/about/', label: 'FAQ & Sources' },
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+const isCurrent = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  return h === '/' ? path === '/' : path === h || path.startsWith(`${h}/`);
+};
 const pageTitle = path === '/' ? title : `${title} · War Crimes Court Tracker`;
 ---
 
