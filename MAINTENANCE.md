@@ -19,3 +19,7 @@ Use this whenever new reporting arrives (for example as the bill moves into Janu
 - [ ] Cases: add only people a court has convicted or acquitted.
 - [ ] Run `npm run build` and fix every error before pushing. Cloudflare Pages deploys automatically from `main`.
 - [ ] Regenerate the briefing PDF if the update changes its content.
+
+## Social preview image
+
+`public/og-image.png` shows the "Not yet law" status. If the court's status ever changes, edit `scripts/og-image.html` and regenerate the image (command in that file's header) in the same commit.

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { BRIEFING_DATE, COURT_STATUS_LABEL, FAIRNESS_NOTICE, PUBLISHER, SITE_NAME } from '../data/site';
+import { BRIEFING_DATE, BRIEFING_DATE_ISO, COURT_STATUS_LABEL, FAIRNESS_NOTICE, OG_IMAGE, PUBLISHER, SITE_NAME, SITE_URL } from '../data/site';
 
 interface Props {
   title: string;
@@ -23,6 +23,24 @@ const isCurrent = (href: string) => {
   return h === '/' ? path === '/' : path === h || path.startsWith(`${h}/`);
 };
 const pageTitle = path === '/' ? title : `${title} · War Crimes Court Tracker`;
+
+// Canonical and social URLs always point at the live domain, with the trailing slash the host serves.
+const siteUrl = Astro.site ?? new URL(SITE_URL);
+const canonical = new URL(path === '/' ? '/' : `${path}/`, siteUrl).href;
+const ogImage = new URL(OG_IMAGE.path, siteUrl).href;
+const jsonLd =
+  path === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: `${SITE_NAME} Court Tracker`,
+        url: new URL('/', siteUrl).href,
+        description,
+        inLanguage: 'en',
+        dateModified: BRIEFING_DATE_ISO,
+        publisher: { '@type': 'Organization', name: PUBLISHER },
+      }
+    : null;
 ---
 
 <!doctype html>
@@ -33,6 +51,24 @@ const pageTitle = path === '/' ? title : `${title} · War Crimes Court Tracker`;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0e1f3d" />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${SITE_NAME} Court Tracker`} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

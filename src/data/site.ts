@@ -8,6 +8,20 @@ export const BRIEFING_DATE_ISO = '2026-11-29';
  */
 export const SIGNUP_ENDPOINT = 'https://formspree.io/f/mnjlwwnw';
 
+/** Live production domain (keep in sync with `site` in astro.config.mjs). */
+export const SITE_URL = 'https://liberiawarcourt.dev';
+
+/** Social preview image in public/ (1200x630). Regenerate it if the court's status changes. */
+export const OG_IMAGE = {
+  path: '/og-image.png',
+  width: 1200,
+  height: 630,
+  alt: "Liberia Decoded Court Tracker: Liberia's proposed Special War Crimes Court is not yet law.",
+} as const;
+
+/** Pages listed in the sitemap, in nav order. */
+export const SITEMAP_PATHS = ['/', '/bill/', '/timeline/', '/cases/', '/about/'] as const;
+
 /** Site identity. */
 export const SITE_NAME = 'Liberia Decoded';
 export const PUBLISHER = 'Poza Digital';
