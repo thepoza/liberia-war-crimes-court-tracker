@@ -39,7 +39,15 @@ const caseSources = [...new Set(cases.flatMap((c) => c.data.sourceIds))];
             <li>
               <details>
                 <summary>
-                  <time datetime={e.data.isoDate} class="ms-date">{e.data.dateLabel}</time>
+                  <span class="ms-date">
+                    <time datetime={e.data.isoDate}>{e.data.dateLabel}</time>
+                    {e.data.status === 'done' && (
+                      <span class="ms-done">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        Done
+                      </span>
+                    )}
+                  </span>
                   <span class="ms-text">
                     <span class="ms-title">{e.data.title}</span>
                     <span class="ms-detail">{e.data.detail}</span>
@@ -91,6 +99,20 @@ const caseSources = [...new Set(cases.flatMap((c) => c.data.sourceIds))];
   }
   .milestones summary::-webkit-details-marker { display: none; }
   .ms-date { font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+  .ms-date { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+  .ms-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.05rem 0.5rem 0.05rem 0.35rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--badge-done-bg);
+    color: var(--badge-done-fg);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .ms-done svg { width: 0.9rem; height: 0.9rem; }
   .ms-text { display: grid; gap: 0.15rem; }
   .ms-title { font-weight: 700; color: var(--color-heading); }
   .ms-detail { font-size: 0.95rem; color: var(--color-soft); }
@@ -106,7 +128,7 @@ const caseSources = [...new Set(cases.flatMap((c) => c.data.sourceIds))];
   .ms-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--color-heading); }
   @media (max-width: 479px) {
     .milestones summary { grid-template-columns: minmax(0, 1fr) 1.5rem; }
-    .ms-date { grid-column: 1 / -1; margin-bottom: -0.5rem; }
+    .ms-date { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.6rem; margin-bottom: -0.4rem; }
     .ms-context { margin-left: 0; }
   }
   .abroad {

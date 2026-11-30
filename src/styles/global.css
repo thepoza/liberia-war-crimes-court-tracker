@@ -10,6 +10,9 @@
   --color-navy-deep: #081429;
   --color-red: #c8102e;
   --color-gold: #d4a72c;
+  --color-green: #15803d;
+  --color-green-soft: #e7f5ec;
+  --color-on-green: #ffffff;
   --color-on-navy: #c9d3e6;
   --color-on-navy-soft: #9fb0cc;
 
@@ -18,8 +21,8 @@
   --color-surface: #ffffff;
   --color-ink: #121826;
   --color-soft: #4f5868;
-  --color-line: #e2dccf;
-  --color-panel: #f4efe4;
+  --color-line: #dfe3ea;
+  --color-panel: #eff2f6;
   --color-red-soft: #fdf0f1;
   --color-flag-red: #bf0a30;
   --color-flag-blue: #002868;
@@ -32,8 +35,8 @@
 
 /* Status badge colours: AA contrast, always paired with an icon, a border style and a text label. */
 :root {
-  --badge-done-bg: #f6edd5;
-  --badge-done-fg: #6b4f00;
+  --badge-done-bg: #e7f5ec;
+  --badge-done-fg: #166534;
   --badge-current-bg: #fbe3e7;
   --badge-current-fg: #9d0c24;
   --badge-pending-bg: #eceff4;
@@ -53,11 +56,14 @@
     --color-line: #2a3a57;
     --color-panel: #0d172a;
     --color-red-soft: #2a0f16;
+    --color-green: #4ade80;
+    --color-green-soft: #0f2e1c;
+    --color-on-green: #052e16;
     --color-heading: #f2f4f8;
     --color-accent: #ff8a9b;
 
-    --badge-done-bg: #3a2f10;
-    --badge-done-fg: #f0cf6e;
+    --badge-done-bg: #0f2e1c;
+    --badge-done-fg: #86efac;
     --badge-current-bg: #3d1119;
     --badge-current-fg: #ffb3bf;
     --badge-pending-bg: #1c2840;

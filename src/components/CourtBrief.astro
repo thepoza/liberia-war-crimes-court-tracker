@@ -1,0 +1,63 @@
+---
+/**
+ * "The proposed court in brief": four provisions straight from the bill, so readers meet the court
+ * before the money question. Labelled as proposed legislation (CLAUDE.md rule 1), each with its status and sources.
+ */
+import { getEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import SourceRefs from './SourceRefs.astro';
+import LegalIcon from './LegalIcon.astro';
+
+const ids = ['name', 'crimes', 'time-period', 'investigations'];
+const items = (await Promise.all(ids.map((id) => getEntry('provisions', id)))).filter((x) => x !== undefined);
+if (items.length !== ids.length) throw new Error('CourtBrief: a provision is missing');
+---
+
+<section id="court" class="court-brief" aria-labelledby="court-heading">
+  <div class="wrap py-12 sm:py-16">
+    <div class="mb-6 flex items-start gap-4">
+      <LegalIcon name="courthouse" size={46} class="mt-1 hidden sm:block" />
+      <div>
+        <p class="kicker">Proposed legislation · The bill</p>
+        <h2 id="court-heading" class="mb-2 text-3xl sm:text-4xl">The proposed court in brief</h2>
+        <p class="m-0 max-w-2xl text-soft">
+          What the Senate’s harmonized bill would set up. These are proposals under debate, not law.
+        </p>
+      </div>
+    </div>
+    <ul class="grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        items.map((p) => (
+          <li class="brief-card">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="m-0 font-sans text-sm font-bold tracking-[0.06em] text-soft uppercase">{p.data.topic}</h3>
+              <StatusBadge kind="provision" status={p.data.status} />
+            </div>
+            <p class="m-0 font-bold text-heading">
+              {p.data.inBill}
+              <SourceRefs ids={p.data.sourceIds} />
+            </p>
+            <a href={`/bill/#provision-${p.id}`} class="brief-link">
+              Details<span class="sr-only"> on {p.data.topic.toLowerCase()}</span> →
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/bill/" class="btn-outline mt-6">Read all 12 provisions</a>
+  </div>
+</section>
+
+<style>
+  .court-brief { background: var(--color-panel); border-bottom: 1px solid var(--color-line); }
+  .brief-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--color-heading);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+  }
+  .brief-link { display: inline-flex; min-height: 2.75rem; align-items: center; margin-top: auto; font-weight: 700; color: var(--color-heading); }
+</style>

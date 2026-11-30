@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
+import CourtBrief from '../components/CourtBrief.astro';
 import FundingSection from '../components/FundingSection.astro';
 import PipelineStepper from '../components/PipelineStepper.astro';
 import HistorySection from '../components/HistorySection.astro';
@@ -21,14 +22,16 @@ const disputed = (await getCollection('provisions'))
 ---
 
 <BaseLayout
-  title="Liberia's War Crimes Court: where will the money come from?"
-  description="Track Liberia's proposed Special War Crimes Court: what it could cost, who could pay, where the bill stands and what comes next. A Liberia Decoded civic tracker by Poza Digital."
+  title="Liberia's war crimes court: where it stands and who could pay"
+  description="Track Liberia's proposed Special War Crimes Court: where the bill stands, what comes next, what it could cost and who could pay. A Liberia Decoded civic tracker by Poza Digital."
 >
   <HomeHero />
 
-  <FundingSection />
+  <CourtBrief />
 
   <PipelineStepper />
+
+  <FundingSection />
 
   <HistorySection />
 

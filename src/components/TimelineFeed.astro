@@ -131,6 +131,25 @@ const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day:
     background: var(--color-surface);
     border: 3px solid var(--color-gold);
   }
+  .is-done .dot {
+    display: grid;
+    place-items: center;
+    left: calc(-0.7rem - 1.5px);
+    top: 0.15rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    background: var(--color-green);
+    border-color: var(--color-green);
+  }
+  .is-done .dot::after {
+    content: '';
+    width: 0.7rem;
+    height: 0.4rem;
+    margin-top: -0.15rem;
+    border-left: 2.5px solid var(--color-on-green);
+    border-bottom: 2.5px solid var(--color-on-green);
+    transform: rotate(-45deg);
+  }
   .is-current .dot { background: var(--color-red); border-color: var(--color-red); box-shadow: 0 0 0 4px #c8102e33; }
   .is-pending .dot { border-color: var(--color-soft); border-style: dashed; }
   .is-unfunded .dot { border-color: var(--color-red); border-style: dotted; }
