@@ -5,9 +5,9 @@
   "headline": "Liberia's War Crimes Court: where it stands",
   "subheadline": "The Senate held a public hearing on a harmonized bill on November 25, 2026. It still has to pass both houses, be signed by the President and be funded before any court can open. Rights groups are pushing for a working court by November 2027.",
   "sourceIds": [
-    1,
-    2,
-    5
+    "1",
+    "2",
+    "5"
   ],
   "kpis": [
     {
@@ -15,8 +15,8 @@
       "label": "rights groups signed a joint statement to the hearing",
       "note": "The Advocates for Human Rights, Center for Justice and Accountability, Civil Society Human Rights Advocacy Platform, Civitas Maxima, Global Justice and Research Project, Global Justice Center, and Human Rights Watch",
       "sourceIds": [
-        1,
-        6
+        "1",
+        "6"
       ]
     },
     {
@@ -24,7 +24,7 @@
       "label": "for the court in the proposed US$1.2 billion national budget",
       "note": "Reported by the court office head, Cllr. Jallah A. Barbu, in October 2026. The report does not name the fiscal year. The preparatory office and a donor programme are funded separately.",
       "sourceIds": [
-        2
+        "2"
       ]
     },
     {
@@ -32,20 +32,20 @@
       "label": "the target date for a working court",
       "note": "Lawmakers indicated action in January 2027; EO 164 office handover begins March 1, 2027",
       "sourceIds": [
-        1,
-        2,
-        3
+        "1",
+        "2",
+        "3"
       ]
     }
   ],
   "pipeline": [
     {
       "order": 1,
-      "label": "TRC recommends a court",
+      "label": "TRC recommends court",
       "dateLabel": "2009",
       "status": "done",
       "sourceIds": [
-        8
+        "8"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "dateLabel": "Apr 2024",
       "status": "done",
       "sourceIds": [
-        14
+        "14"
       ]
     },
     {
@@ -63,8 +63,8 @@
       "dateLabel": "May 2024",
       "status": "done",
       "sourceIds": [
-        3,
-        8
+        "3",
+        "8"
       ]
     },
     {
@@ -73,8 +73,8 @@
       "dateLabel": "May 2026",
       "status": "done",
       "sourceIds": [
-        4,
-        7
+        "4",
+        "7"
       ]
     },
     {
@@ -83,8 +83,8 @@
       "dateLabel": "Nov 2026",
       "status": "current",
       "sourceIds": [
-        1,
-        5
+        "1",
+        "5"
       ]
     },
     {
@@ -93,8 +93,8 @@
       "dateLabel": "Pending",
       "status": "pending",
       "sourceIds": [
-        1,
-        2
+        "1",
+        "2"
       ]
     },
     {
@@ -103,8 +103,8 @@
       "dateLabel": "Pending",
       "status": "pending",
       "sourceIds": [
-        1,
-        2
+        "1",
+        "2"
       ]
     },
     {
@@ -113,8 +113,8 @@
       "dateLabel": "Pending",
       "status": "pending",
       "sourceIds": [
-        2,
-        3
+        "2",
+        "3"
       ]
     },
     {
@@ -122,46 +122,20 @@
       "label": "Budget funds it",
       "dateLabel": "Not in budget",
       "status": "unfunded",
+      "note": "No money for the court in the proposed US$1.2 billion national budget, as reported in October 2026. The report does not name the fiscal year.",
       "sourceIds": [
-        2
-      ],
-      "note": "No money for the court in the proposed US$1.2 billion national budget, as reported in October 2026. The report does not name the fiscal year."
+        "2"
+      ]
     },
     {
       "order": 10,
       "label": "Court opens",
       "dateLabel": "Target Nov 2027",
       "status": "target",
+      "note": "An advocacy deadline set by rights groups, not a confirmed date.",
       "sourceIds": [
-        1,
-        6
-      ],
-      "note": "An advocacy deadline set by rights groups, not a confirmed date."
-    }
-  ],
-  "signals": [
-    {
-      "title": "A Senate vote",
-      "detail": "Whether the Senate passes the harmonized bill, and whether it changes the appeals route, start date and age rule.",
-      "sourceIds": [
-        1,
-        2
-      ]
-    },
-    {
-      "title": "A budget line",
-      "detail": "Money for the court itself in the national budget, plus firm donor pledges, not just for the preparatory office.",
-      "sourceIds": [
-        2,
-        3
-      ]
-    },
-    {
-      "title": "Judges and staff",
-      "detail": "Named judges and a prosecutor, and the investigative unit up and running, ahead of the November 2027 target.",
-      "sourceIds": [
-        1,
-        3
+        "1",
+        "6"
       ]
     }
   ],
@@ -171,7 +145,7 @@
       "takeaway": "Some people named by the TRC hold office",
       "detail": "Some people named in the TRC report went on to hold public office, including a senator who openly opposed a war crimes court.",
       "sourceIds": [
-        15
+        "15"
       ]
     },
     {
@@ -179,8 +153,8 @@
       "takeaway": "No budget line for the court yet",
       "detail": "A hybrid court needs judges, prosecutors, investigators, witness protection and a building, and no budget line has yet been set.",
       "sourceIds": [
-        2,
-        3
+        "2",
+        "3"
       ]
     },
     {
@@ -188,8 +162,8 @@
       "takeaway": "Competing drafts had to be merged",
       "detail": "Lawmakers had to merge competing drafts on jurisdiction, appeals and the international role.",
       "sourceIds": [
-        1,
-        3
+        "1",
+        "3"
       ]
     },
     {
@@ -197,8 +171,8 @@
       "takeaway": "The target vote slipped to 2027",
       "detail": "In August, the Senate Judiciary Committee was aiming for a final vote by December 2026. By late October, the office said that had slipped to 2027.",
       "sourceIds": [
-        2,
-        3
+        "2",
+        "3"
       ]
     }
   ],
@@ -206,39 +180,65 @@
     {
       "step": "Senate vote",
       "sourceIds": [
-        1
+        "1"
       ]
     },
     {
       "step": "House vote and a joint process to reconcile the two versions",
       "sourceIds": [
-        1
+        "1"
       ]
     },
     {
       "step": "The President's signature",
       "sourceIds": [
-        2
+        "2"
       ]
     },
     {
       "step": "A budget line and donor money",
       "sourceIds": [
-        2,
-        3
+        "2",
+        "3"
       ]
     },
     {
       "step": "Appointment of judges and staff",
       "sourceIds": [
-        3
+        "3"
       ]
     },
     {
       "step": "Setting up the investigative unit",
       "sourceIds": [
-        1,
-        3
+        "1",
+        "3"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "title": "A Senate vote",
+      "detail": "Whether the Senate passes the harmonized bill, and whether it changes the appeals route, start date and age rule.",
+      "sourceIds": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "title": "A budget line",
+      "detail": "Money for the court itself in the national budget, plus firm donor pledges, not just for the preparatory office.",
+      "sourceIds": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "title": "Judges and staff",
+      "detail": "Named judges and a prosecutor, and the investigative unit up and running, ahead of the November 2027 target.",
+      "sourceIds": [
+        "1",
+        "3"
       ]
     }
   ]
