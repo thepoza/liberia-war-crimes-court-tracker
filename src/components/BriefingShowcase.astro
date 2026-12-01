@@ -12,7 +12,7 @@ interface Props {
 const { id = 'briefing' } = Astro.props;
 
 const PDF_PATH = '/War-Crimes-Court-Briefing.pdf';
-const PDF_SIZE = '620 KB';
+const PDF_SIZE = '622 KB';
 const pdfUrl = new URL(PDF_PATH, SITE_URL).href;
 const trackerUrl = new URL('/', SITE_URL).href;
 const citation = `${SITE_NAME} (${PUBLISHER}), "Liberia's War Crimes Court: Briefing," current to ${BRIEFING_DATE}. ${pdfUrl}`;

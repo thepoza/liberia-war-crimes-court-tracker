@@ -11,7 +11,7 @@ Use this whenever new reporting arrives (for example as the bill moves into Janu
 ## Checklist for each update
 
 - [ ] Verify each new fact against the original reporting, ideally two outlets.
-- [ ] Add a new source file (`src/content/sources/NN.json`) before citing it. Note that the schema currently caps source IDs at 16 (`SOURCE_ID_MAX` in `src/content.config.ts`); raise it when adding sources.
+- [ ] Add a new source file (`src/content/sources/NN.json`) before citing it. Note that the schema currently caps source IDs at 17 (`SOURCE_ID_MAX` in `src/content.config.ts`); raise it when adding sources.
 - [ ] Update the briefing date in **three** places so every page agrees:
   - `src/content/tracker/status.json` → `lastUpdated` (YYYY-MM-DD) and `asOfDate` (e.g. "January 15, 2027")
   - `src/data/site.ts` → `BRIEFING_DATE` and `BRIEFING_DATE_ISO`
@@ -38,5 +38,5 @@ Content can be edited in a browser at https://app.pagescms.org (sign in with Git
   site keeps its last good version. Check the Cloudflare build log if a change does not appear.
 - Editable: hero wording (`src/content/pages/home-hero.json`), debate section (`src/content/pages/debate.json`),
   tracker status and the bill's progress steps, timeline, cases, provisions, funding, FAQ, and source citations/links.
-- Sources stay fixed at 16; the CMS cannot add or delete them.
+- Sources stay fixed at 17; the CMS cannot add or delete them.
 - The bill's progress section's layout is fixed in code. The CMS changes its words and statuses only.

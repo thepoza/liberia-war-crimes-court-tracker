@@ -13,7 +13,7 @@ def S(name, label, typ='string', req=True, **kw):
 def T(name, label, req=True, **kw): return S(name, label, 'text', req, **kw)
 def sids(name='sourceIds', label='Sources'):
     return {'name': name, 'label': label, 'type': 'select', 'required': True,
-            'description': 'Pick every numbered source (1–16) that backs this item. At least one is required.',
+            'description': 'Pick every numbered source (1–17) that backs this item. At least one is required.',
             'options': {'multiple': True, 'min': 1, 'values': src}}
 def sel(name, label, values, **kw):
     return {'name': name, 'label': label, 'type': 'select', 'required': True, 'options': {'values': values}, **kw}
@@ -105,8 +105,8 @@ content = [
     T('evidence', 'What the source says'), T('lookFor', 'What to look for next (optional)', req=False), sids()],
     ['title', 'group', 'stage'], desc='Each row is one amount for one purpose and period. The site never adds rows together.'),
   coll('faq', 'FAQ', 'src/content/faq', [N('order', 'Order'), S('question', 'Question'), T('answer', 'Answer'), sids()], ['question']),
-  {'name': 'sources', 'label': 'Sources (1–16)', 'type': 'collection', 'path': 'src/content/sources', 'format': 'json',
-   'description': 'The register is fixed at 16 numbered sources. You can correct a citation or link, but not add or delete sources.',
+  {'name': 'sources', 'label': 'Sources (1–17)', 'type': 'collection', 'path': 'src/content/sources', 'format': 'json',
+   'description': 'The register is fixed at 17 numbered sources. You can correct a citation or link, but not add or delete sources.',
    'operations': {'create': False, 'rename': False, 'delete': False},
    'view': {'fields': ['id', 'citation'], 'primary': 'citation', 'default': {'sort': 'id', 'order': 'asc'}},
    'fields': [S('id', 'Number', 'number', readonly=True), T('citation', 'Citation'),
@@ -115,7 +115,7 @@ content = [
 head = """# Pages CMS configuration. Sign in at https://app.pagescms.org with GitHub.
 # Every save is a commit to main, and Cloudflare rebuilds the site in about 90 seconds.
 # The build checks each edit against src/content.config.ts. If a save breaks a rule
-# (for example a source number outside 1-16), the live site keeps its last good version.
+# (for example a source number outside 1-17), the live site keeps its last good version.
 # Regenerate this file with scripts/pages-cms.py after adding or renaming sources.
 
 """

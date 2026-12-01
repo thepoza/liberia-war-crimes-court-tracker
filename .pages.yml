@@ -1,7 +1,7 @@
 # Pages CMS configuration. Sign in at https://app.pagescms.org with GitHub.
 # Every save is a commit to main, and Cloudflare rebuilds the site in about 90 seconds.
 # The build checks each edit against src/content.config.ts. If a save breaks a rule
-# (for example a source number outside 1-16), the live site keeps its last good version.
+# (for example a source number outside 1-17), the live site keeps its last good version.
 # Regenerate this file with scripts/pages-cms.py after adding or renaming sources.
 
 settings:
@@ -31,7 +31,7 @@ content:
     label: Sources for the intro paragraph
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -68,6 +68,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   - name: primaryButton
     label: Red button text
     type: string
@@ -135,6 +137,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   - name: verifiedSourceLabel
     label: 'Status panel: source link text'
     type: string
@@ -186,7 +190,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -223,6 +227,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
   - name: againstTag
     label: Right column tag
     type: string
@@ -253,7 +259,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -290,6 +296,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
   - name: gapNote
     label: '"A gap in the record" note (leave blank to hide)'
     type: text
@@ -349,7 +357,7 @@ content:
     label: Sources for "Why we ask"
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -386,6 +394,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   - name: privacyNote
     label: Privacy note
     type: text
@@ -426,7 +436,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -463,6 +473,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   - name: kpis
     label: Key figures
     type: object
@@ -488,7 +500,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -525,6 +537,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
   - name: pipeline
     label: The bill's progress (10 steps)
     type: object
@@ -569,7 +583,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -606,6 +620,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
     description: Keep steps numbered 1, 2, 3 and so on, and mark only one step as Latest step. The look of this section is
       fixed; only words and statuses change.
   - name: delayReasons
@@ -636,7 +652,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -673,6 +689,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
   - name: remainingSteps
     label: What still has to happen
     type: object
@@ -690,7 +708,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -727,6 +745,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
   - name: signals
     label: Signals to watch
     type: object
@@ -748,7 +768,7 @@ content:
       label: Sources
       type: select
       required: true
-      description: Pick every numbered source (1–16) that backs this item. At least one is required.
+      description: Pick every numbered source (1–17) that backs this item. At least one is required.
       options:
         multiple: true
         min: 1
@@ -785,6 +805,8 @@ content:
           label: 15 · Human Rights Watch, December 5, 2022
         - value: 16
           label: 16 · U.S. Department of Justice, January 9, 2009
+        - value: 17
+          label: 17 · Civitas Maxima, June 28, 2024
 - name: timeline
   label: Timeline events
   type: collection
@@ -857,7 +879,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -894,6 +916,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
 - name: cases
   label: Court cases abroad
   type: collection
@@ -944,7 +968,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -981,6 +1005,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   description: Only people a court has convicted or acquitted. Never add suspects or people named by the TRC.
 - name: provisions
   label: Bill provisions
@@ -1027,7 +1053,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -1064,6 +1090,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
 - name: funding
   label: Funding ledger
   type: collection
@@ -1141,7 +1169,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -1178,6 +1206,8 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
   description: Each row is one amount for one purpose and period. The site never adds rows together.
 - name: faq
   label: FAQ
@@ -1208,7 +1238,7 @@ content:
     label: Sources
     type: select
     required: true
-    description: Pick every numbered source (1–16) that backs this item. At least one is required.
+    description: Pick every numbered source (1–17) that backs this item. At least one is required.
     options:
       multiple: true
       min: 1
@@ -1245,12 +1275,14 @@ content:
         label: 15 · Human Rights Watch, December 5, 2022
       - value: 16
         label: 16 · U.S. Department of Justice, January 9, 2009
+      - value: 17
+        label: 17 · Civitas Maxima, June 28, 2024
 - name: sources
-  label: Sources (1–16)
+  label: Sources (1–17)
   type: collection
   path: src/content/sources
   format: json
-  description: The register is fixed at 16 numbered sources. You can correct a citation or link, but not add or delete sources.
+  description: The register is fixed at 17 numbered sources. You can correct a citation or link, but not add or delete sources.
   operations:
     create: false
     rename: false

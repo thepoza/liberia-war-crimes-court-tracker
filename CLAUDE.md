@@ -15,7 +15,7 @@ These rules apply to every page, component, data file and commit. If a change wo
 3. **Presumption of innocence.** Any page that mentions individuals must include a due-process notice. It must say that being named in the TRC report, in the media or on social media is not a conviction, and that anyone charged is presumed innocent until a court decides. List only individuals already **convicted or acquitted by a court**. Never name suspects, TRC-listed people or people under investigation.
 4. **Low bandwidth, mobile first.** Ship static HTML and CSS. Keep client-side JavaScript to the minimum. Prefer native elements (`<details>`, anchor links, plain forms) over scripts and frameworks. Design at 360px width first. Don't use heavy images, video or third-party trackers. Fonts load with `display=swap` and fall back to system fonts.
 5. **Never use color alone for status.** Every badge (`Set`, `Disputed`, `Open`, `Done`, `Latest step`, `Pending`, `Not in budget`, `Target`) shows its text label. Pipeline and timeline states map to labels through `STATUS_LABELS` in `src/content.config.ts`. Color, icon or shape can only reinforce it. Contrast must meet WCAG AA.
-6. **Everything is sourced.** Every data item has a `sourceIds` array that references the verified source register in `src/content/sources/` (one file per source, `01.json` to `16.json`, IDs `1` through `16`; 1–12 match the briefing PDF). The schemas enforce this. Don't add a claim without a source. Don't add a source ID until the source has been verified and added to the register. On pages, render citations as numbered links to the sources list.
+6. **Everything is sourced.** Every data item has a `sourceIds` array that references the verified source register in `src/content/sources/` (one file per source, `01.json` to `17.json`, IDs `1` through `17`; the briefing PDF lists the same 17). The schemas enforce this. Don't add a claim without a source. Don't add a source ID until the source has been verified and added to the register. On pages, render citations as numbered links to the sources list.
 
 ## Stack
 
@@ -32,7 +32,7 @@ These rules apply to every page, component, data file and commit. If a change wo
 | `timeline` | `src/content/timeline/*.json` | Dated events from history through upcoming targets |
 | `cases` | `src/content/cases/*.json` | Court outcomes abroad: convictions and acquittals only |
 | `faq` | `src/content/faq/*.json` | Plain-language questions and answers |
-| `sources` | `src/content/sources/01.json`–`16.json` | Verified source register, IDs 1–16 |
+| `sources` | `src/content/sources/01.json`–`17.json` | Verified source register, IDs 1–17 |
 
 ## Brand
 
