@@ -24,7 +24,15 @@ import {
 export const SOURCE_ID_MIN = 1;
 export const SOURCE_ID_MAX = 16;
 
-const sourceId = z.number().int().min(SOURCE_ID_MIN).max(SOURCE_ID_MAX);
+/*
+ * Values saved from the Pages CMS editor can arrive as strings ("3") or as empty strings for
+ * blank optional fields. These helpers accept both, so an edit made in the CMS never breaks the build.
+ */
+const sourceId = z.coerce.number().int().min(SOURCE_ID_MIN).max(SOURCE_ID_MAX);
+const blankToUndefined = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+/** Optional text: a blank field in the CMS counts as "not set". */
+const optText = z.preprocess(blankToUndefined, z.string().min(1).optional());
+const order = z.coerce.number().int().positive();
 const sourceIds = z
   .array(sourceId)
   .min(1, 'Every data item must cite at least one verified source ID (1–16).');
@@ -65,12 +73,12 @@ const tracker = defineCollection({
     pipeline: z
       .array(
         z.object({
-          order: z.number().int().positive(),
+          order,
           label: z.string().min(1),
           dateLabel: z.string().min(1),
           status: z.enum(PIPELINE_STATUSES),
           /** Optional plain-language explanation, e.g. which budget a "Not in budget" refers to. */
-          note: z.string().min(1).optional(),
+          note: optText,
           sourceIds,
         }),
       )
@@ -117,12 +125,12 @@ const tracker = defineCollection({
 const provisions = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/provisions' }),
   schema: z.object({
-    order: z.number().int().positive(),
+    order,
     topic: z.string().min(1),
     inBill: z.string().min(1),
     status: z.enum(PROVISION_STATUSES),
     /** Advocacy position or open question; kept separate from the bill text. */
-    debateNote: z.string().optional(),
+    debateNote: optText,
     sourceIds,
   }),
 });
@@ -130,14 +138,14 @@ const provisions = defineCollection({
 const timeline = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/timeline' }),
   schema: z.object({
-    order: z.number().int().positive(),
+    order,
     dateLabel: z.string().min(1),
     isoDate,
     phase: z.enum(TIMELINE_PHASES),
     title: z.string().min(1),
     detail: z.string().min(1),
     /** Optional background shown when a reader expands the item. Same sources as `detail`. */
-    context: z.string().min(1).optional(),
+    context: optText,
     status: z.enum(PIPELINE_STATUSES),
     sourceIds,
   }),
@@ -151,18 +159,18 @@ const timeline = defineCollection({
 const funding = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/funding' }),
   schema: z.object({
-    order: z.number().int().positive(),
+    order,
     group: z.enum(FUNDING_GROUPS),
     title: z.string().min(1),
     /** As reported, e.g. "US$2 million a year". null when no amount is public. */
-    amount: z.string().min(1).nullable(),
+    amount: z.preprocess((v) => (blankToUndefined(v) === undefined ? null : v), z.string().min(1).nullable()),
     purpose: z.string().min(1),
     period: z.string().min(1),
     stage: z.enum(FUNDING_STAGES),
     /** What the cited reporting actually says, in short quotes or close paraphrase. */
     evidence: z.string().min(1),
     /** The document or decision readers should look for next. */
-    lookFor: z.string().min(1).optional(),
+    lookFor: optText,
     sourceIds,
   }),
 });
@@ -170,7 +178,7 @@ const funding = defineCollection({
 const cases = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/cases' }),
   schema: z.object({
-    order: z.number().int().positive(),
+    order,
     /** Only people already convicted or acquitted by a court. */
     defendant: z.string().min(1),
     country: z.string().min(1),
@@ -185,7 +193,7 @@ const cases = defineCollection({
 const faq = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/faq' }),
   schema: z.object({
-    order: z.number().int().positive(),
+    order,
     question: z.string().min(1),
     answer: z.string().min(1),
     sourceIds,
@@ -195,10 +203,61 @@ const faq = defineCollection({
 const sources = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/sources' }),
   schema: z.object({
-    id: z.number().int().min(SOURCE_ID_MIN).max(SOURCE_ID_MAX),
+    id: z.coerce.number().int().min(SOURCE_ID_MIN).max(SOURCE_ID_MAX),
     citation: z.string().min(1),
     url: z.url(),
   }),
 });
 
-export const collections = { tracker, provisions, timeline, funding, cases, faq, sources };
+/** Editable homepage wording (hero). Facts in it still cite the source register. */
+const hero = defineCollection({
+  loader: glob({ pattern: 'home-hero.json', base: './src/content/pages' }),
+  schema: z.object({
+    eyebrow: z.string().min(1),
+    headline: z.string().min(1),
+    deck: z.string().min(1),
+    deckSourceIds: sourceIds,
+    primaryButton: z.string().min(1),
+    secondaryButton: z.string().min(1),
+    debateCtaLead: z.string().min(1),
+    debateCtaText: z.string().min(1),
+    statusBill: z.string().min(1),
+    statusRecent: z.string().min(1),
+    statusNext: z.string().min(1),
+    verifiedSourceId: sourceId,
+    verifiedSourceLabel: z.string().min(1),
+  }),
+});
+
+const debatePoint = z.object({ title: z.string().min(1), text: z.string().min(1), sourceIds });
+
+/** Editable wording for the "Court or reconciliation?" debate and reader questions. Name no individuals (rule 3). */
+const debate = defineCollection({
+  loader: glob({ pattern: 'debate.json', base: './src/content/pages' }),
+  schema: z.object({
+    kicker: z.string().min(1),
+    heading: z.string().min(1),
+    intro: z.string().min(1),
+    forTag: z.string().min(1),
+    forHeading: z.string().min(1),
+    forPoints: z.array(debatePoint).min(1),
+    againstTag: z.string().min(1),
+    againstHeading: z.string().min(1),
+    againstPoints: z.array(debatePoint).min(1),
+    formHeading: z.string().min(1),
+    formIntro: z.string().min(1),
+    question1: z.string().min(1),
+    stances: z.array(z.object({ value: z.string().regex(/^[a-z0-9-]+$/), label: z.string().min(1) })).min(2),
+    question2: z.string().min(1),
+    priorities: z.array(z.string().min(1)).min(1),
+    question3: z.string().min(1),
+    question3Help: z.string().min(1),
+    submitLabel: z.string().min(1),
+    gapNote: optText,
+    whyWeAsk: z.string().min(1),
+    whyWeAskSourceIds: sourceIds,
+    privacyNote: z.string().min(1),
+  }),
+});
+
+export const collections = { tracker, provisions, timeline, funding, cases, faq, sources, hero, debate };

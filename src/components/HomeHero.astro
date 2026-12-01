@@ -17,11 +17,12 @@ const current = steps.find((s) => s.status === 'current');
 const remaining = steps.filter((s) => s.status === 'pending' || s.status === 'unfunded');
 const remainingSources = [...new Set(remaining.flatMap((s) => s.sourceIds))];
 const reached = steps.filter((s) => s.status === 'done' || s.status === 'current').length;
-const provisionSources = await Promise.all(['crimes', 'time-period'].map((id) => getEntry('provisions', id)));
 const [timelineCount, caseCount, sourceCount] = await Promise.all(
   (['timeline', 'cases', 'sources'] as const).map(async (c) => (await getCollection(c)).length),
 );
-const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceIds ?? []))];
+const heroEntry = await getEntry('hero', 'home-hero');
+if (!heroEntry) throw new Error('Missing src/content/pages/home-hero.json');
+const c = heroEntry.data;
 ---
 
 <section class="hero" aria-label="Tracker overview">
@@ -29,15 +30,13 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
     <div class="flex flex-col lg:row-span-2">
       <p class="eyebrow">
         <LegalIcon name="courthouse" size={30} animate class="hidden sm:block" />
-        Liberia’s war crimes court tracker
+        {c.eyebrow}
       </p>
       <h1 id="hero-heading" class="mb-4 text-[1.95rem] leading-[1.08] sm:text-5xl xl:text-[3.4rem]">
-        Liberia’s war crimes court: where it stands<span class="gold" aria-hidden="true"></span>
+        {c.headline}<span class="gold" aria-hidden="true"></span>
       </h1>
       <p class="deck mb-5 max-w-xl text-lg text-soft">
-        A proposed Special War Crimes Court would try war crimes, crimes against humanity and other grave crimes
-        committed from 1979 onward. The bill is before the Senate. Follow each step to a working court, and where the
-        money could come from.<SourceRefs ids={deckSources} />
+        {c.deck}<SourceRefs ids={c.deckSourceIds} />
       </p>
 
       <a href="#road" class="meter" aria-label={`${reached} of ${steps.length} steps reached on the road to a working court. See all steps.`}>
@@ -66,15 +65,15 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
       <div class="actions flex flex-wrap gap-3">
         <a href="#road" class="btn-red">
           <svg viewBox="0 0 20 20" class="h-5 w-5" aria-hidden="true"><path d="M10 4v12m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          See where the bill stands
+          {c.primaryButton}
         </a>
-        <a href="#funding" class="btn-outline">Where will the money come from?</a>
+        <a href="#funding" class="btn-outline">{c.secondaryButton}</a>
       </div>
       <a href="#debate" class="say">
         <span class="say-icon" aria-hidden="true">
           <svg viewBox="0 0 20 20"><path d="M3 4.5h14v8H9l-4 3.5v-3.5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
         </span>
-        <span><strong>Court or reconciliation?</strong> Read both sides and have your say →</span>
+        <span><strong>{c.debateCtaLead}</strong> {c.debateCtaText} →</span>
       </a>
     </div>
 
@@ -90,14 +89,14 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
       <dl class="status-facts">
         <div>
           <dt>The bill</dt>
-          <dd>The Senate’s harmonized bill to create a Special War Crimes Court for Liberia.</dd>
+          <dd>{c.statusBill}</dd>
         </div>
         {
           current && (
             <div>
               <dt>Most recently</dt>
               <dd>
-                The Senate held a public hearing on November 25, 2026.
+                {c.statusRecent}
                 <SourceRefs ids={current.sourceIds} />
               </dd>
             </div>
@@ -106,16 +105,19 @@ const deckSources = [...new Set(provisionSources.flatMap((p) => p?.data.sourceId
         <div>
           <dt>What comes next</dt>
           <dd>
-            A Senate vote, a House vote, the President’s signature and money in the budget. Only then can a court
-            open.
+            {c.statusNext}
             <SourceRefs ids={remainingSources} />
           </dd>
         </div>
       </dl>
       <p class="verified">
         Verified <time datetime={BRIEFING_DATE_ISO}>{BRIEFING_DATE}</time>{' · '}
-        <a href="/about/#source-1" data-src="1" aria-haspopup="dialog" aria-controls="src-pop-1" aria-expanded="false"
-          >Source: FrontPage Africa, Nov 26, 2026</a
+        <a
+          href={`/about/#source-${c.verifiedSourceId}`}
+          data-src={c.verifiedSourceId}
+          aria-haspopup="dialog"
+          aria-controls={`src-pop-${c.verifiedSourceId}`}
+          aria-expanded="false">{c.verifiedSourceLabel}</a
         >
       </p>
     </aside>

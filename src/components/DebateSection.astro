@@ -5,80 +5,34 @@
  * No individuals are named (rule 3). Answers post to the same Formspree endpoint as the sign-up form,
  * tagged with form_type=debate; nothing readers write is published.
  */
+import { getEntry } from 'astro:content';
 import SourceRefs from './SourceRefs.astro';
 import { SIGNUP_ENDPOINT } from '../data/site';
 
 const endpoint = import.meta.env.PUBLIC_SIGNUP_ENDPOINT || SIGNUP_ENDPOINT;
 
-const forCourt = [
-  {
-    title: 'No one has faced trial at home',
-    text: 'Human Rights Watch says “no one has been held to account in Liberia for grave crimes during the conflicts.” The only trials so far have been abroad.',
-    sourceIds: [3, 15],
-  },
-  {
-    title: 'The TRC asked for a court',
-    text: 'The Truth and Reconciliation Commission recommended a special court in its 2009 final report. Its recommendations are not findings of guilt.',
-    sourceIds: [15, 3],
-  },
-  {
-    title: 'Justice as a right for victims',
-    text: '“Accountability is not about vengeance. It is about fulfilling the rights of victims,” a US lawmaker said, as quoted by Human Rights Watch.',
-    sourceIds: [15],
-  },
-  {
-    title: 'Time is running out',
-    text: 'Civitas Maxima warns that “victims, witnesses and perpetrators continue to age,” so “it is critical justice does not arrive too late.”',
-    sourceIds: [8],
-  },
-];
-
-const doubts = [
-  {
-    title: 'Revisit the TRC’s call for trials',
-    text: 'In 2021, a Senate proposal for a Transitional Justice Commission would have revisited the TRC’s recommendation to prosecute. Human Rights Watch said it would “impede progress on accountability.”',
-    sourceIds: [15],
-  },
-  {
-    title: 'Opposition in office',
-    text: 'Some people named in the TRC report went on to hold public office, including a senator who openly opposed a war crimes court.',
-    sourceIds: [15],
-  },
-  {
-    title: 'Other needs come first',
-    text: 'Some US Embassy staff reportedly said Liberians were sometimes more focused on meeting basic needs. Human Rights Watch disagreed.',
-    sourceIds: [15],
-  },
-  {
-    title: 'The money is not there',
-    text: 'Cost has been raised as a reason to wait. Civitas Maxima says the argument that there are not enough funds “rings hollow.”',
-    sourceIds: [8],
-  },
-];
-
-const stances = [
-  { value: 'court-needed', label: 'Yes, Liberia needs a war crimes court' },
-  { value: 'both', label: 'Both: a court and reconciliation together' },
-  { value: 'reconciliation-only', label: 'No, reconciliation without trials is enough' },
-  { value: 'not-sure', label: 'I’m not sure yet' },
-];
-const priorities = ['Justice for victims', 'Lasting peace', 'The truth about what happened', 'Fair trials for anyone accused', 'The cost'];
+const entry = await getEntry('debate', 'debate');
+if (!entry) throw new Error('Missing src/content/pages/debate.json');
+const d = entry.data;
+const forCourt = d.forPoints;
+const doubts = d.againstPoints;
+const stances = d.stances;
+const priorities = d.priorities;
 ---
 
 <section id="debate" class="debate" aria-labelledby="debate-heading">
   <div class="wrap py-12 sm:py-16">
-    <p class="kicker">The debate · Have your say</p>
-    <h2 id="debate-heading" class="mb-2 text-3xl sm:text-4xl">Court or reconciliation: what brings lasting peace?</h2>
+    <p class="kicker">{d.kicker}</p>
+    <h2 id="debate-heading" class="mb-2 text-3xl sm:text-4xl">{d.heading}</h2>
     <p class="mb-8 max-w-2xl text-soft">
-      Some Liberians want trials. Others ask whether reconciliation alone is enough. Here is what each side has said on
-      the public record. Then tell us what you think.
+      {d.intro}
     </p>
 
     <div class="grid gap-4 lg:grid-cols-2">
       <div class="side side-for">
         <h3 class="side-head">
-          <span class="side-tag">Advocacy position</span>
-          The case made for a court
+          <span class="side-tag">{d.forTag}</span>
+          {d.forHeading}
         </h3>
         <ul class="points">
           {
@@ -96,8 +50,8 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
       </div>
       <div class="side side-against">
         <h3 class="side-head">
-          <span class="side-tag">Reported views</span>
-          Doubts and alternatives raised
+          <span class="side-tag">{d.againstTag}</span>
+          {d.againstHeading}
         </h3>
         <ul class="points">
           {
@@ -116,8 +70,8 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
     </div>
     <div class="form-row">
     <form class="debate-form" action={endpoint} method="POST" data-endpoint={endpoint ? 'set' : 'unset'} aria-labelledby="debate-form-heading">
-      <h3 id="debate-form-heading" class="mb-1 text-2xl">What do you think?</h3>
-      <p class="mb-5 text-sm text-soft">Three quick questions. No email needed. We read every answer and never publish names.</p>
+      <h3 id="debate-form-heading" class="mb-1 text-2xl">{d.formHeading}</h3>
+      <p class="mb-5 text-sm text-soft">{d.formIntro}</p>
       <input type="hidden" name="_subject" value="Court debate answer" />
       <input type="hidden" name="form_type" value="debate" />
       <div class="hp" aria-hidden="true">
@@ -125,7 +79,7 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
       </div>
 
       <fieldset class="q">
-        <legend>1. Does Liberia need a war crimes court? <span class="req">(required)</span></legend>
+        <legend>{d.question1} <span class="req">(required)</span></legend>
         <div class="choices">
           {
             stances.map((s, i) => (
@@ -140,7 +94,7 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
       </fieldset>
 
       <fieldset class="q">
-        <legend>2. What matters most to you? <span class="opt">(pick any)</span></legend>
+        <legend>{d.question2} <span class="opt">(pick any)</span></legend>
         <div class="choices">
           {
             priorities.map((p) => (
@@ -154,8 +108,8 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
       </fieldset>
 
       <div class="q">
-        <label for="debate-why" class="legend-like">3. Why? Or what would you ask lawmakers? <span class="opt">(optional)</span></label>
-        <p id="debate-why-help" class="mb-2 text-sm text-soft">Please don’t name individuals. Share a source if you have one.</p>
+        <label for="debate-why" class="legend-like">{d.question3} <span class="opt">(optional)</span></label>
+        <p id="debate-why-help" class="mb-2 text-sm text-soft">{d.question3Help}</p>
         <textarea id="debate-why" name="comment" rows="4" maxlength="800" aria-describedby="debate-why-help"></textarea>
       </div>
 
@@ -169,22 +123,22 @@ const priorities = ['Justice for victims', 'Lasting peace', 'The truth about wha
         </select>
       </div>
 
-      <button type="submit" class="btn-red submit">Send my answer</button>
+      <button type="submit" class="btn-red submit">{d.submitLabel}</button>
       <p class="status m-0 min-h-6" role="status" aria-live="polite"></p>
     </form>
     <aside class="form-aside" aria-label="About this question">
-      <p class="gap-note">
-      <strong>A gap in the record.</strong> We have not yet found a verified public source that sets out the full case for
-      reconciliation without trials. If you know of one, share it below and we will check it.
-    </p>
-
+      {
+        d.gapNote && (
+          <p class="gap-note">
+            <strong>A gap in the record.</strong> {d.gapNote}
+          </p>
+        )
+      }
       <p class="aside-text">
-        <strong>Why we ask.</strong> Lawmakers have indicated action on the bill in January 2027.<SourceRefs ids={[1, 2]} /> Your answers help us see which
-        questions readers at home and in the diaspora want answered, so we can follow them up with sources.
+        <strong>Why we ask.</strong> {d.whyWeAsk}
+        <SourceRefs ids={d.whyWeAskSourceIds} />
       </p>
-      <p class="aside-text">
-        Answers are anonymous unless you add your name in the comment. We do not publish what you write.
-      </p>
+      <p class="aside-text">{d.privacyNote}</p>
     </aside>
     </div>
   </div>
